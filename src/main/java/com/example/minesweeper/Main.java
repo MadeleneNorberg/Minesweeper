@@ -11,6 +11,7 @@ public class Main extends Application {
         stage.setTitle("Minesweeper");
         GridPane board = new GridPane();
         Scene scene = new Scene(board ,600,600);
+        stage.setScene(scene);
         stage.show();
 
 

@@ -1,5 +1,7 @@
 package com.example.minesweeper;
 
+import Minesweeper.Board;
+import Minesweeper.Square;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -14,6 +16,8 @@ public class Main extends Application {
         Scene scene = new Scene(board ,600,600);
         stage.setScene(scene);
         stage.show();
+        Board gameboard = new Board();
+        Square square = gameboard.getSquare(2,3);
 
 
 

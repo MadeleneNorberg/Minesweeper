@@ -5,4 +5,6 @@ module com.example.minesweeper {
 
     opens com.example.minesweeper to javafx.fxml;
     exports com.example.minesweeper;
+    exports Minesweeper;
+    opens Minesweeper to javafx.fxml;
 }

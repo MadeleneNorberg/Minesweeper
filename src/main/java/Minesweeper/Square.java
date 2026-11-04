@@ -1,3 +1,5 @@
+package Minesweeper;
+
 public class Square {
     private boolean hasMine;
     private boolean isOpened;

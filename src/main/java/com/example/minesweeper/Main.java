@@ -8,6 +8,8 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 
+import java.sql.SQLOutput;
+
 public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
@@ -17,7 +19,7 @@ public class Main extends Application {
         stage.setScene(scene);
         stage.show();
         Board gameboard = new Board();
-        Square square = gameboard.getSquare(2,3);
+
 
 
 
@@ -30,6 +32,27 @@ public class Main extends Application {
                 Button button = new Button();
                 button.setPrefHeight(50);
                 button.setPrefWidth(50);
+
+
+
+                Square square = gameboard.getSquare(i, j);
+                button.setOnAction(event -> {
+
+
+
+                    if (!square.isOpened()&& !square.isFlagged()){
+                        square.setOpened(true);
+                        button.setText("x");
+
+                        if (square.isHasMine()){
+
+                        }
+                    }
+
+
+
+                });
+
                 board.add(button,j,i);
             }
 

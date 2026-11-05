@@ -42,11 +42,12 @@ public class Main extends Application {
 
                     if (!square.isOpened()&& !square.isFlagged()){
                         square.setOpened(true);
-                        button.setText("x");
 
-                        if (square.isHasMine()){
+
+                        if (square.isHasMine()) {
                             button.setText("*");
-                            square.setHasMine(true);
+                        }else{
+                            button.setText(String.valueOf(square.getNearbyMines()));
 
                         }
                     }

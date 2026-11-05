@@ -18,6 +18,7 @@ public class Board {
         int minePlaced = 0;
 
         while (minePlaced < 10) {
+
             int row = random.nextInt(9);
             int column = random.nextInt(9);
             if (!squares[row][column].isHasMine()) {
@@ -25,30 +26,39 @@ public class Board {
                 minePlaced++;
             }
         }
+        for (int row = 0; row < 9; row++) {
+            for (int column = 0; column < 9; column++) {
+                countNearbyMines(row, column);
 
-    }
-    public void countNerbyMines(int row, int column){
-
-        for (int dr = -1; dr <= 1; dr++) {
-            for (int dc = -1; dc <= 1; dc++) {
-                int neighborRow = row + dr;
-                int neighborColumn = column + dc;
-                if (dr == 0 && dc == 0){
-                    continue;
-                }
-                if (neighborRow >= 0 && neighborRow < 9 &&
-                        neighborColumn >= 0 && neighborColumn < 9) {
-                    if (squares[neighborRow][neighborColumn].isHasMine()) {
-
-                    }
-                }
             }
         }
     }
+        public void countNearbyMines ( int row, int column){
+            int count = 0;
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    int neighborRow = row + dr;
+                    int neighborColumn = column + dc;
+                    if (dr == 0 && dc == 0) {
+                        continue;
+                    }
+                    if (neighborRow >= 0 && neighborRow < 9 &&
+                            neighborColumn >= 0 && neighborColumn < 9) {
+                        if (squares[neighborRow][neighborColumn].isHasMine()) {
+                            count++;
 
-    public Square getSquare(int row, int column) {
-        return squares[row][column];
+                        }
+                    }
+
+                }
+            }
+            squares[row][column].setNearbyMines(count);
+        }
+
+        public Square getSquare ( int row, int column){
+            return squares[row][column];
+        }
+
     }
 
-}
 

@@ -11,6 +11,8 @@ import javafx.stage.Stage;
 import java.sql.SQLOutput;
 
 public class Main extends Application {
+    Board gameboard = new Board();
+    Button[][] buttons = new Button[9][9];
     @Override
     public void start(Stage stage) throws Exception {
         stage.setTitle("Minesweeper");
@@ -18,7 +20,8 @@ public class Main extends Application {
         Scene scene = new Scene(board ,600,600);
         stage.setScene(scene);
         stage.show();
-        Board gameboard = new Board();
+        buttons[i][j] = button;
+
 
 
 
@@ -62,6 +65,25 @@ public class Main extends Application {
         }
 
 
+    }
+    private void updateBoard() {
+
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+
+                Square square = gameboard.getSquare(i, j);
+
+                if (square.isOpened()) {
+                    if (square.isHasMine()) {
+                        buttons[i][j].setText("*");
+                    } else {
+                        buttons[i][j].setText(
+                                String.valueOf(square.getNearbyMines())
+                        );
+                    }
+                }
+            }
+        }
     }
 
 

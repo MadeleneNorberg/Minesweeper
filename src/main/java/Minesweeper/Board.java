@@ -58,7 +58,43 @@ public class Board {
         public Square getSquare ( int row, int column){
             return squares[row][column];
         }
+    public void revealSquare(int row, int column) {
 
+        Square square = getSquare(row, column);
+
+        if (square.isOpened() || square.isFlagged()) {
+            return;
+        }
+
+        square.setOpened(true);
+
+
+        if (square.getNearbyMines() == 0 && !square.isHasMine()) {
+
+
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+
+
+                    if (dr == 0 && dc == 0) {
+                        continue;
+                    }
+
+
+                    int neighborRow = row + dr;
+                    int neighborColumn = column + dc;
+
+
+                    if (neighborRow >= 0 && neighborRow < 9 &&
+                            neighborColumn >= 0 && neighborColumn < 9) {
+
+
+                        revealSquare(neighborRow, neighborColumn);
+                    }
+                }
+            }
+        }
     }
+}
 
 

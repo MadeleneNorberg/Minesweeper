@@ -45,6 +45,8 @@ public class Main extends Application {
                         button.setText("x");
 
                         if (square.isHasMine()){
+                            button.setText("*");
+                            square.setHasMine(true);
 
                         }
                     }

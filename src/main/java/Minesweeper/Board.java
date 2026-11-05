@@ -3,30 +3,52 @@ import java.util.Random;
 
 public class Board {
 
-    private Square[][]  squares;
-    Random random = new Random();
+    private Square[][] squares;
 
-    public Board (){
+
+    public Board() {
         this.squares = new Square[9][9];
-        for ( int i = 0; i < 9; i++){
-            for (int j = 0; j < 9; j++){
-                squares [i][j] = new Square(i,j);
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+                squares[i][j] = new Square(i, j);
 
             }
         }
-        for (int i =0; i < 10; i++){
+        Random random = new Random();
+        int minePlaced = 0;
+
+        while (minePlaced < 10) {
             int row = random.nextInt(9);
             int column = random.nextInt(9);
-            squares[row][column].setHasMine(true);
-
-            if(!squares[row][column].isHasMine()){
+            if (!squares[row][column].isHasMine()) {
                 squares[row][column].setHasMine(true);
+                minePlaced++;
             }
         }
 
     }
+    public void countNerbyMines(int row, int column){
 
-    public Square getSquare(int row, int column){
+        for (int dr = -1; dr <= 1; dr++) {
+            for (int dc = -1; dc <= 1; dc++) {
+                int neighborRow = row + dr;
+                int neighborColumn = column + dc;
+                if (dr == 0 && dc == 0){
+                    continue;
+                }
+                if (neighborRow >= 0 && neighborRow < 9 &&
+                        neighborColumn >= 0 && neighborColumn < 9) {
+                    if (squares[neighborRow][neighborColumn].isHasMine()) {
+
+                    }
+                }
+            }
+        }
+    }
+
+    public Square getSquare(int row, int column) {
         return squares[row][column];
     }
+
 }
+

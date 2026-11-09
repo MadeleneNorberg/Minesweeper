@@ -55,6 +55,10 @@ public class Main extends Application {
 
 
                     }
+                    else if (gameboard.hasWon()) {
+                        gameOver = true;
+
+                    }
                 });
                 button.setOnMouseClicked(event -> {
                     if(gameOver){
@@ -135,6 +139,34 @@ public class Main extends Application {
         Scene gameOverScene = new Scene(layout, 300, 200);
         gameOverStage.setScene(gameOverScene);
         gameOverStage.show();
+    }
+    private void Showwin(){
+        Button playAgainButton = new Button("Spela igen");
+        Stage winStage = new Stage();
+        winStage.initStyle(StageStyle.UNDECORATED);
+        winStage.setTitle("");
+
+        Label winLabel = new Label(" YOU WIN!");
+        winLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: green;");
+
+        VBox layout = new VBox();
+        layout.setAlignment(Pos.CENTER);
+        layout.setSpacing(20);
+        layout.getChildren().add(winLabel);
+        layout.getChildren().add(playAgainButton);
+
+        playAgainButton.setOnAction(event -> {
+            winStage.close();
+            gameboard = new Board();
+            gameOver = false;
+            for (int i = 0; i < 9; i++) {
+                for (int j = 0; j < 9; j++) {
+                    buttons[i][j].setText("");
+
+                }
+            }
+
+        });
     }
 
 }

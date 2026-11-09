@@ -3,7 +3,8 @@ import java.util.Random;
 
 public class Board {
 
-    private Square[][] squares;
+    private Square[][] squares = new Square[9][9];
+    private boolean firstClick = true;
 
 
     public Board() {
@@ -47,6 +48,10 @@ public class Board {
 
         if (square.isOpened() || square.isFlagged()) {
             return;
+        }
+        if (firstClick) {
+            placeMines(row, column);
+            firstClick = false;
         }
 
         square.setOpened(true);
@@ -99,6 +104,18 @@ public class Board {
 
             }
         }
+    }
+    public boolean hasWon(){
+        for (int i = 0; i < 9; i++){
+            for(int j = 0; j < 9; j++){
+                Square square = getSquare(i,j);
+
+                if (!square.isHasMine() && !square.isOpened()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
 }

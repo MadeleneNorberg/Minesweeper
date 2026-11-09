@@ -7,12 +7,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+import javafx.scene.control.Alert;
 
 
 
 public class Main extends Application {
     Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
+    private boolean gameOver = false;
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -36,10 +38,23 @@ public class Main extends Application {
 
                 Square square = gameboard.getSquare(i, j);
                 button.setOnAction(event -> {
+                    if(gameOver){
+                        return;
+                    }
                     gameboard.revealSquare(square.getRow(), square.getColumn());
                     updateBoard();
+
+                    if(square.isHasMine()&& square.isOpened()){
+                        gameOver=true;
+                        System.out.println("Game over!");
+
+
+                    }
                 });
                 button.setOnMouseClicked(event -> {
+                    if(gameOver){
+                        return;
+                    }
                     if (event.getButton() == MouseButton.SECONDARY) {
                         if (!square.isOpened()) {
                             square.setFlagged(!square.isFlagged());

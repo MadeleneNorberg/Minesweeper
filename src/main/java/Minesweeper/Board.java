@@ -14,24 +14,7 @@ public class Board {
 
             }
         }
-        Random random = new Random();
-        int minePlaced = 0;
 
-        while (minePlaced < 10) {
-
-            int row = random.nextInt(9);
-            int column = random.nextInt(9);
-            if (!squares[row][column].isHasMine()) {
-                squares[row][column].setHasMine(true);
-                minePlaced++;
-            }
-        }
-        for (int row = 0; row < 9; row++) {
-            for (int column = 0; column < 9; column++) {
-                countNearbyMines(row, column);
-
-            }
-        }
     }
         public void countNearbyMines ( int row, int column){
             int count = 0;
@@ -95,6 +78,29 @@ public class Board {
             }
         }
     }
+    private void placeMines(int firstRow, int firstColumn){
+        Random random = new Random();
+        int minePlaced = 0;
+
+        while (minePlaced < 10) {
+            int row = random.nextInt(9);
+            int column = random.nextInt(9);
+
+            if (!squares[row][column].isHasMine() &&
+                    !(row == firstRow && column == firstColumn)) {
+
+                squares[row][column].setHasMine(true);
+                minePlaced++;
+            }
+        }
+        for (int row = 0; row < 9; row++) {
+            for (int column = 0; column < 9; column++) {
+                countNearbyMines(row, column);
+
+            }
+        }
+    }
+
 }
 
 

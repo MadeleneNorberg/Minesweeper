@@ -1,4 +1,6 @@
 package com.example.minesweeper;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
 import Minesweeper.Board;
 import Minesweeper.Square;
@@ -6,8 +8,10 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.stage.StageStyle;
 
 
 
@@ -41,12 +45,13 @@ public class Main extends Application {
                     if(gameOver){
                         return;
                     }
+                    Square clickedSquare = gameboard.getSquare(square.getRow(), square.getColumn());
                     gameboard.revealSquare(square.getRow(), square.getColumn());
                     updateBoard();
 
-                    if(square.isHasMine()&& square.isOpened()){
+                    if(clickedSquare.isHasMine()&& clickedSquare.isOpened()){
                         gameOver=true;
-                        System.out.println("Game over!");
+                        ShowGameOver();
 
 
                     }
@@ -55,10 +60,12 @@ public class Main extends Application {
                     if(gameOver){
                         return;
                     }
+                    Square clickedSquare = gameboard.getSquare(square.getRow(), square.getColumn());
+
                     if (event.getButton() == MouseButton.SECONDARY) {
-                        if (!square.isOpened()) {
-                            square.setFlagged(!square.isFlagged());
-                            if (square.isFlagged()) {
+                        if (!clickedSquare.isOpened()) {
+                            clickedSquare.setFlagged(!clickedSquare.isFlagged());
+                            if (clickedSquare.isFlagged()) {
                                 button.setText("🚩");
                             } else {
                                 button.setText("");
@@ -92,6 +99,42 @@ public class Main extends Application {
                 }
             }
         }
+    }
+
+    private void ShowGameOver(){
+
+        Button playAgainButton = new Button("Spela igen");
+        Stage gameOverStage = new Stage();
+        gameOverStage.initStyle(StageStyle.UNDECORATED);
+        gameOverStage.setTitle("");
+
+        Label gameOverLabel = new Label("GAME OVER!");
+        gameOverLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
+
+
+        VBox layout = new VBox();
+        layout.setAlignment(Pos.CENTER);
+        layout.setSpacing(20);
+        layout.getChildren().add(gameOverLabel);
+        layout.getChildren().add(playAgainButton);
+
+        playAgainButton.setOnAction(event -> {
+            gameOverStage.close();
+            gameboard = new Board();
+            gameOver = false;
+            for (int i = 0; i < 9; i++) {
+                for (int j = 0; j < 9; j++) {
+                    buttons[i][j].setText("");
+
+                }
+            }
+
+        });
+
+
+        Scene gameOverScene = new Scene(layout, 300, 200);
+        gameOverStage.setScene(gameOverScene);
+        gameOverStage.show();
     }
 
 }

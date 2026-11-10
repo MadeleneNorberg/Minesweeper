@@ -48,23 +48,7 @@ public class Main extends Application {
 
                 button.setPrefHeight(50);
                 button.setPrefWidth(50);
-                button.setStyle(
-                        "-fx-background-color: #16213B;" +
-                                "-fx-text-fill: #00E5FF;" +
-                                "-fx-font-size: 26px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-background-radius: 12;" +
-                                "-fx-border-color: #00E5FF;" +
-                                "-fx-border-width: 2;" +
-                                "-fx-border-radius: 12;"
-                );
-                DropShadow neonGlow = new DropShadow();
-
-                neonGlow.setColor(Color.web("#00E5FF", 0.4));
-                neonGlow.setRadius(6);
-                neonGlow.setSpread(0.1);
-
-                button.setEffect(neonGlow);
+                styleHiddenButton(button);
                 board.add(button, j, i);
 
 
@@ -237,27 +221,32 @@ public class Main extends Application {
             for (int i = 0; i < 9; i++) {
                 for (int j = 0; j < 9; j++) {
                     buttons[i][j].setText("");
-                    buttons[i][j].setEffect(null);
-                    buttons[i][j].setStyle(
-                            "-fx-background-color: #16213B;" +
-                                    "-fx-text-fill: #00E5FF;" +
-                                    "-fx-font-size: 26px;" +
-                                    "-fx-font-weight: bold;" +
-                                    "-fx-background-radius: 12;" +
-                                    "-fx-border-color: #00A8B5;" +
-                                    "-fx-border-width: 1;" +
-                                    "-fx-border-radius: 12;");
-                    DropShadow neonGlow = new DropShadow();
+                    styleHiddenButton(buttons[i][j]);
 
-                    neonGlow.setColor(Color.web("#00E5FF", 0.4));
-                    neonGlow.setRadius(6);
-                    neonGlow.setSpread(0.1);
-
-                    buttons[i][j].setEffect(neonGlow);
                 }
             }
 
             flagsPlaced = 0;
             mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
         }
+    private void styleHiddenButton(Button button) {
+
+        button.setStyle(
+                "-fx-background-color: #16213B;" +
+                        "-fx-text-fill: #00E5FF;" +
+                        "-fx-font-size: 26px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-border-color: #00A8B5;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 12;"
+        );
+
+        DropShadow neonGlow = new DropShadow();
+        neonGlow.setColor(Color.web("#00E5FF", 0.35));
+        neonGlow.setRadius(5);
+        neonGlow.setSpread(0.1);
+
+        button.setEffect(neonGlow);
+    }
 }

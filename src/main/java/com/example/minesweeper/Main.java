@@ -58,6 +58,13 @@ public class Main extends Application {
                                 "-fx-border-width: 2;" +
                                 "-fx-border-radius: 12;"
                 );
+                DropShadow neonGlow = new DropShadow();
+
+                neonGlow.setColor(Color.web("#00E5FF", 0.4));
+                neonGlow.setRadius(6);
+                neonGlow.setSpread(0.1);
+
+                button.setEffect(neonGlow);
                 board.add(button, j, i);
 
 
@@ -131,8 +138,12 @@ public class Main extends Application {
 
                     } else {
                         int number = square.getNearbyMines();
+                        if (number == 0) {
+                            buttons[i][j].setText("");
+                        } else {
+                            buttons[i][j].setText(String.valueOf(number));
+                        }
 
-                        buttons[i][j].setText(String.valueOf(number));
 
                         String color = switch (number) {
                             case 1 -> "#00DFFF";
@@ -145,9 +156,9 @@ public class Main extends Application {
                         };
 
                         DropShadow glow = new DropShadow();
-                        glow.setColor(Color.web(color));
-                        glow.setRadius(15);
-                        glow.setSpread(0.5);
+                        glow.setColor(Color.web(color, 0.4));
+                        glow.setRadius(6);
+                        glow.setSpread(0.1);
 
                         buttons[i][j].setEffect(glow);
 
@@ -233,9 +244,16 @@ public class Main extends Application {
                                     "-fx-font-size: 26px;" +
                                     "-fx-font-weight: bold;" +
                                     "-fx-background-radius: 12;" +
-                                    "-fx-border-color: #00E5FF;" +
-                                    "-fx-border-width: 2;" +
+                                    "-fx-border-color: #00A8B5;" +
+                                    "-fx-border-width: 1;" +
                                     "-fx-border-radius: 12;");
+                    DropShadow neonGlow = new DropShadow();
+
+                    neonGlow.setColor(Color.web("#00E5FF", 0.4));
+                    neonGlow.setRadius(6);
+                    neonGlow.setSpread(0.1);
+
+                    buttons[i][j].setEffect(neonGlow);
                 }
             }
 

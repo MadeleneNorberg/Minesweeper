@@ -23,7 +23,7 @@ public class Square {
         return column;
     }
 
-    public boolean HasMine() {
+    public boolean hasMine() {
         return hasMine;
     }
 

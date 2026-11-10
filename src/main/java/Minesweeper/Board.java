@@ -1,4 +1,5 @@
 package Minesweeper;
+
 import java.util.Random;
 
 public class Board {
@@ -16,31 +17,33 @@ public class Board {
         }
 
     }
-        private void countNearbyMines ( int row, int column){
-            int count = 0;
-            for (int dr = -1; dr <= 1; dr++) {
-                for (int dc = -1; dc <= 1; dc++) {
-                    int neighborRow = row + dr;
-                    int neighborColumn = column + dc;
-                    if (dr == 0 && dc == 0) {
-                        continue;
-                    }
-                    if (neighborRow >= 0 && neighborRow < 9 &&
-                            neighborColumn >= 0 && neighborColumn < 9) {
-                        if (squares[neighborRow][neighborColumn].HasMine()) {
-                            count++;
 
-                        }
-                    }
-
+    private void countNearbyMines(int row, int column) {
+        int count = 0;
+        for (int dr = -1; dr <= 1; dr++) {
+            for (int dc = -1; dc <= 1; dc++) {
+                int neighborRow = row + dr;
+                int neighborColumn = column + dc;
+                if (dr == 0 && dc == 0) {
+                    continue;
                 }
-            }
-            squares[row][column].setNearbyMines(count);
-        }
+                if (neighborRow >= 0 && neighborRow < 9 &&
+                        neighborColumn >= 0 && neighborColumn < 9) {
+                    if (squares[neighborRow][neighborColumn].hasMine()) {
+                        count++;
 
-        public Square getSquare ( int row, int column){
-            return squares[row][column];
+                    }
+                }
+
+            }
         }
+        squares[row][column].setNearbyMines(count);
+    }
+
+    public Square getSquare(int row, int column) {
+        return squares[row][column];
+    }
+
     public void revealSquare(int row, int column) {
 
         Square square = getSquare(row, column);
@@ -56,7 +59,7 @@ public class Board {
         square.setOpened(true);
 
 
-        if (square.getNearbyMines() == 0 && !square.HasMine()) {
+        if (square.getNearbyMines() == 0 && !square.hasMine()) {
 
 
             for (int dr = -1; dr <= 1; dr++) {
@@ -82,7 +85,8 @@ public class Board {
             }
         }
     }
-    private void placeMines(int firstRow, int firstColumn){
+
+    private void placeMines(int firstRow, int firstColumn) {
         Random random = new Random();
         int minePlaced = 0;
 
@@ -90,7 +94,7 @@ public class Board {
             int row = random.nextInt(9);
             int column = random.nextInt(9);
 
-            if (!squares[row][column].HasMine() &&
+            if (!squares[row][column].hasMine() &&
                     !(row == firstRow && column == firstColumn)) {
 
                 squares[row][column].setHasMine(true);
@@ -104,12 +108,13 @@ public class Board {
             }
         }
     }
-    public boolean hasWon(){
-        for (int i = 0; i < 9; i++){
-            for(int j = 0; j < 9; j++){
-                Square square = getSquare(i,j);
 
-                if (!square.HasMine() && !square.isOpened()) {
+    public boolean hasWon() {
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+                Square square = getSquare(i, j);
+
+                if (!square.hasMine() && !square.isOpened()) {
                     return false;
                 }
             }

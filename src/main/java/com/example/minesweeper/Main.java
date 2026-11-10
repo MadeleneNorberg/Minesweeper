@@ -2,7 +2,6 @@ package com.example.minesweeper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.control.OverrunStyle;
 import javafx.scene.input.MouseButton;
 import Minesweeper.Board;
 import Minesweeper.Square;
@@ -75,20 +74,20 @@ public class Main extends Application {
                 board.add(button, j, i);
 
 
-                Square square = gameboard.getSquare(i, j);
+                final int row = i;
+                final int column = j;
                 button.setOnAction(event -> {
                     if(gameOver){
                         return;
                     }
-                    Square clickedSquare = gameboard.getSquare(square.getRow(), square.getColumn());
-                    gameboard.revealSquare(square.getRow(), square.getColumn());
+                    Square clickedSquare = gameboard.getSquare(row, column);
+                    gameboard.revealSquare(row, column);
                     updateBoard();
 
-                    if(clickedSquare.HasMine()&& clickedSquare.isOpened()){
-                        gameOver=true;
+                    if (clickedSquare.hasMine() && clickedSquare.isOpened()) {
+                        gameOver = true;
+                        revealAllMines();
                         showGameOver();
-
-
                     }
                     else if (gameboard.hasWon()) {
                         gameOver = true;
@@ -100,7 +99,7 @@ public class Main extends Application {
                     if(gameOver){
                         return;
                     }
-                    Square clickedSquare = gameboard.getSquare(square.getRow(), square.getColumn());
+                    Square clickedSquare = gameboard.getSquare(row, column);
 
                     if (event.getButton() == MouseButton.SECONDARY) {
                         if (!clickedSquare.isOpened()) {
@@ -155,7 +154,7 @@ public class Main extends Application {
                                     "-fx-font-weight: bold;" +
                                     "-fx-background-radius: 5;"
                     );
-                    if (square.HasMine()) {
+                    if (square.hasMine()) {
                         buttons[i][j].setText("💣");
 
                     } else {
@@ -326,6 +325,18 @@ public class Main extends Application {
 
         welcomeStage.setScene(welcomeScene);
         welcomeStage.showAndWait();
+
+    }
+    private void revealAllMines() {
+        for(int i = 0; i < 9; i++){
+            for(int j = 0; j < 9; j++ ){
+                Square square = gameboard.getSquare(i, j);
+                if (square.hasMine()) {
+                    buttons[i][j].setText("💣");
+
+                }
+            }
+        }
 
     }
 }

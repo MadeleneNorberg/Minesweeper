@@ -1,6 +1,8 @@
 package com.example.minesweeper;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.input.MouseButton;
 import Minesweeper.Board;
 import Minesweeper.Square;
@@ -9,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.scene.effect.DropShadow;
@@ -28,26 +31,46 @@ public class Main extends Application {
         stage.setTitle("Minesweeper");
 
         GridPane board = new GridPane();
+        board.setAlignment(Pos.CENTER);
         board.setStyle("-fx-background-color: #0B1220;");
         board.setHgap(4);
         board.setVgap(4);
 
-        VBox root = new VBox();
-        root.getChildren().add(mineCounter);
-        root.getChildren().add(board);
+        Label title = new Label("MINESWEEPER");
 
-        Scene scene = new Scene(root, 600, 600);
-        stage.setScene(scene);
-        stage.show();
+        title.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 24px;" +
+                        "-fx-font-weight: bold;"
+        );
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.setAlignment(Pos.CENTER);
+
+        VBox root = new VBox();
+        root.setSpacing(8);
+        root.setPadding(new Insets(15));
+        mineCounter.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 4;"
+        );
+        root.setStyle("-fx-background-color: #0B1220;");
+        root.getChildren().addAll(title,mineCounter,board);
+
+
+
 
         for (int i = 0; i < 9; i++) {
 
             for (int j = 0; j < 9; j++) {
                 Button button = new Button();
                 buttons[i][j] = button;
+                button.setPrefHeight(48);
+                button.setPrefWidth(48);
 
-                button.setPrefHeight(50);
-                button.setPrefWidth(50);
+                button.setMinSize(48, 48);
+                button.setMaxSize(48, 48);
                 styleHiddenButton(button);
                 board.add(button, j, i);
 
@@ -85,9 +108,19 @@ public class Main extends Application {
                             if (clickedSquare.isFlagged()) {
                                 flagsPlaced++;
                                 button.setText("🚩");
+                                button.setStyle(
+                                        "-fx-background-color: #16213B;" +
+                                                "-fx-text-fill: #00E5FF;" +
+                                                "-fx-font-size: 18px;" +
+                                                "-fx-background-radius: 12;" +
+                                                "-fx-border-color: #00A8B5;" +
+                                                "-fx-border-width: 1;" +
+                                                "-fx-border-radius: 12;"
+                                );
                             } else {
                                 flagsPlaced--;
                                 button.setText("");
+                                styleHiddenButton(button);
                             }
                             mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
 
@@ -98,6 +131,11 @@ public class Main extends Application {
 
 
         }
+        Scene scene = new Scene(root, 500, 580);
+        stage.setScene(scene);
+        stage.show();
+        showWelcome();
+
 
     }
 
@@ -146,13 +184,13 @@ public class Main extends Application {
 
                         buttons[i][j].setEffect(glow);
 
-                        buttons[i][j].setStyle(
-                                "-fx-background-color: #16213B;" +
-                                        "-fx-text-fill: " + color + ";" +
-                                        "-fx-font-size: 28px;" +
-                                        "-fx-font-weight: bold;" +
-                                        "-fx-background-radius: 12;"
-                        );
+                                buttons[i][j].setStyle(
+                                        "-fx-background-color: #304466;"  +
+                                                "-fx-text-fill: " + color + ";" +
+                                                "-fx-font-size: 22px;" +
+                                                "-fx-font-weight: bold;" +
+                                                "-fx-background-radius: 12;"
+                                );
                     }
 
                     }
@@ -234,7 +272,7 @@ public class Main extends Application {
         button.setStyle(
                 "-fx-background-color: #16213B;" +
                         "-fx-text-fill: #00E5FF;" +
-                        "-fx-font-size: 26px;" +
+                        "-fx-font-size: 20px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-background-radius: 12;" +
                         "-fx-border-color: #00A8B5;" +
@@ -248,5 +286,46 @@ public class Main extends Application {
         neonGlow.setSpread(0.1);
 
         button.setEffect(neonGlow);
+    }
+    private void showWelcome() {
+        Stage welcomeStage = new Stage();
+        welcomeStage.initModality(Modality.APPLICATION_MODAL);
+
+        welcomeStage.setTitle("Välkommen");
+        welcomeStage.initStyle(StageStyle.UNDECORATED);
+
+        Label welcomeText = new Label("VÄLKOMMEN TILL MINESWEEPER!");
+
+        welcomeText.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 22px;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        Button startButton = new Button("STARTA SPELET");
+
+        startButton.setStyle(
+                "-fx-background-color: #00A8B5;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;"
+        );
+
+        startButton.setOnAction(event -> welcomeStage.close());
+
+        VBox layout = new VBox(20);
+
+        layout.setAlignment(Pos.CENTER);
+
+        layout.setStyle("-fx-background-color: #0B1220;");
+
+        layout.getChildren().addAll(welcomeText, startButton);
+
+        Scene welcomeScene = new Scene(layout, 420, 200);
+
+        welcomeStage.setScene(welcomeScene);
+        welcomeStage.showAndWait();
+
     }
 }

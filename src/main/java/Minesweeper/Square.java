@@ -4,8 +4,8 @@ public class Square {
     private boolean hasMine;
     private boolean isOpened;
     private boolean isFlagged;
-    private int row;
-    private int column;
+    private final int row;
+    private final int column;
     private int nearbyMines;
 
     public Square(int row, int column ){
@@ -23,7 +23,7 @@ public class Square {
         return column;
     }
 
-    public boolean isHasMine() {
+    public boolean HasMine() {
         return hasMine;
     }
 

@@ -10,24 +10,35 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.scene.control.Label;
 import javafx.stage.StageStyle;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
 
 
 
 public class Main extends Application {
-    Board gameboard = new Board();
+    private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
     private boolean gameOver = false;
+    private int flagsPlaced = 0;
+    private Label mineCounter = new Label("Minor kvar: 10");
 
     @Override
     public void start(Stage stage) throws Exception {
         stage.setTitle("Minesweeper");
+
         GridPane board = new GridPane();
-        Scene scene = new Scene(board, 600, 600);
+        board.setStyle("-fx-background-color: #0B1220;");
+        board.setHgap(4);
+        board.setVgap(4);
+
+        VBox root = new VBox();
+        root.getChildren().add(mineCounter);
+        root.getChildren().add(board);
+
+        Scene scene = new Scene(root, 600, 600);
         stage.setScene(scene);
         stage.show();
-
 
         for (int i = 0; i < 9; i++) {
 
@@ -37,6 +48,16 @@ public class Main extends Application {
 
                 button.setPrefHeight(50);
                 button.setPrefWidth(50);
+                button.setStyle(
+                        "-fx-background-color: #16213B;" +
+                                "-fx-text-fill: #00E5FF;" +
+                                "-fx-font-size: 26px;" +
+                                "-fx-font-weight: bold;" +
+                                "-fx-background-radius: 12;" +
+                                "-fx-border-color: #00E5FF;" +
+                                "-fx-border-width: 2;" +
+                                "-fx-border-radius: 12;"
+                );
                 board.add(button, j, i);
 
 
@@ -49,14 +70,15 @@ public class Main extends Application {
                     gameboard.revealSquare(square.getRow(), square.getColumn());
                     updateBoard();
 
-                    if(clickedSquare.isHasMine()&& clickedSquare.isOpened()){
+                    if(clickedSquare.HasMine()&& clickedSquare.isOpened()){
                         gameOver=true;
-                        ShowGameOver();
+                        showGameOver();
 
 
                     }
                     else if (gameboard.hasWon()) {
                         gameOver = true;
+                        showWin();
 
                     }
                 });
@@ -70,10 +92,14 @@ public class Main extends Application {
                         if (!clickedSquare.isOpened()) {
                             clickedSquare.setFlagged(!clickedSquare.isFlagged());
                             if (clickedSquare.isFlagged()) {
+                                flagsPlaced++;
                                 button.setText("🚩");
                             } else {
+                                flagsPlaced--;
                                 button.setText("");
                             }
+                            mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+
                         }
                     }
                 });
@@ -93,19 +119,54 @@ public class Main extends Application {
                 Square square = gameboard.getSquare(i, j);
 
                 if (square.isOpened()) {
-                    if (square.isHasMine()) {
-                        buttons[i][j].setText("*");
+                    buttons[i][j].setStyle(
+                            "-fx-background-color: #DCEEFF;" +
+                                    "-fx-text-fill: #1E293B;" +
+                                    "-fx-font-size: 18px;" +
+                                    "-fx-font-weight: bold;" +
+                                    "-fx-background-radius: 5;"
+                    );
+                    if (square.HasMine()) {
+                        buttons[i][j].setText("💣");
+
                     } else {
-                        buttons[i][j].setText(
-                                String.valueOf(square.getNearbyMines())
+                        int number = square.getNearbyMines();
+
+                        buttons[i][j].setText(String.valueOf(number));
+
+                        String color = switch (number) {
+                            case 1 -> "#00DFFF";
+                            case 2 -> "#7CFF41";
+                            case 3 -> "#FF9F2D";
+                            case 4 -> "#FFF200";
+                            case 5 -> "#FF4560";
+                            case 6 -> "#B66DFF";
+                            default -> "#FFFFFF";
+                        };
+
+                        DropShadow glow = new DropShadow();
+                        glow.setColor(Color.web(color));
+                        glow.setRadius(15);
+                        glow.setSpread(0.5);
+
+                        buttons[i][j].setEffect(glow);
+
+                        buttons[i][j].setStyle(
+                                "-fx-background-color: #16213B;" +
+                                        "-fx-text-fill: " + color + ";" +
+                                        "-fx-font-size: 28px;" +
+                                        "-fx-font-weight: bold;" +
+                                        "-fx-background-radius: 12;"
                         );
+                    }
+
                     }
                 }
             }
         }
-    }
 
-    private void ShowGameOver(){
+
+    private void showGameOver(){
 
         Button playAgainButton = new Button("Spela igen");
         Stage gameOverStage = new Stage();
@@ -124,14 +185,7 @@ public class Main extends Application {
 
         playAgainButton.setOnAction(event -> {
             gameOverStage.close();
-            gameboard = new Board();
-            gameOver = false;
-            for (int i = 0; i < 9; i++) {
-                for (int j = 0; j < 9; j++) {
-                    buttons[i][j].setText("");
-
-                }
-            }
+            restartGame();
 
         });
 
@@ -140,7 +194,7 @@ public class Main extends Application {
         gameOverStage.setScene(gameOverScene);
         gameOverStage.show();
     }
-    private void Showwin(){
+    private void showWin(){
         Button playAgainButton = new Button("Spela igen");
         Stage winStage = new Stage();
         winStage.initStyle(StageStyle.UNDECORATED);
@@ -156,17 +210,36 @@ public class Main extends Application {
         layout.getChildren().add(playAgainButton);
 
         playAgainButton.setOnAction(event -> {
-            winStage.close();
+                winStage.close();
+                restartGame();
+            });
+        Scene winScene = new Scene(layout, 300, 200);
+        winStage.setScene(winScene);
+        winStage.show();
+
+
+    }
+    private void restartGame(){
             gameboard = new Board();
             gameOver = false;
+
             for (int i = 0; i < 9; i++) {
                 for (int j = 0; j < 9; j++) {
                     buttons[i][j].setText("");
-
+                    buttons[i][j].setEffect(null);
+                    buttons[i][j].setStyle(
+                            "-fx-background-color: #16213B;" +
+                                    "-fx-text-fill: #00E5FF;" +
+                                    "-fx-font-size: 26px;" +
+                                    "-fx-font-weight: bold;" +
+                                    "-fx-background-radius: 12;" +
+                                    "-fx-border-color: #00E5FF;" +
+                                    "-fx-border-width: 2;" +
+                                    "-fx-border-radius: 12;");
                 }
             }
 
-        });
-    }
-
+            flagsPlaced = 0;
+            mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+        }
 }

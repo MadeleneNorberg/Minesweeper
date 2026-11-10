@@ -8,7 +8,6 @@ public class Board {
 
 
     public Board() {
-        this.squares = new Square[9][9];
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
                 squares[i][j] = new Square(i, j);
@@ -17,7 +16,7 @@ public class Board {
         }
 
     }
-        public void countNearbyMines ( int row, int column){
+        private void countNearbyMines ( int row, int column){
             int count = 0;
             for (int dr = -1; dr <= 1; dr++) {
                 for (int dc = -1; dc <= 1; dc++) {
@@ -28,7 +27,7 @@ public class Board {
                     }
                     if (neighborRow >= 0 && neighborRow < 9 &&
                             neighborColumn >= 0 && neighborColumn < 9) {
-                        if (squares[neighborRow][neighborColumn].isHasMine()) {
+                        if (squares[neighborRow][neighborColumn].HasMine()) {
                             count++;
 
                         }
@@ -57,7 +56,7 @@ public class Board {
         square.setOpened(true);
 
 
-        if (square.getNearbyMines() == 0 && !square.isHasMine()) {
+        if (square.getNearbyMines() == 0 && !square.HasMine()) {
 
 
             for (int dr = -1; dr <= 1; dr++) {
@@ -91,7 +90,7 @@ public class Board {
             int row = random.nextInt(9);
             int column = random.nextInt(9);
 
-            if (!squares[row][column].isHasMine() &&
+            if (!squares[row][column].HasMine() &&
                     !(row == firstRow && column == firstColumn)) {
 
                 squares[row][column].setHasMine(true);
@@ -110,7 +109,7 @@ public class Board {
             for(int j = 0; j < 9; j++){
                 Square square = getSquare(i,j);
 
-                if (!square.isHasMine() && !square.isOpened()) {
+                if (!square.HasMine() && !square.isOpened()) {
                     return false;
                 }
             }

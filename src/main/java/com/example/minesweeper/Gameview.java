@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Modality;
@@ -24,12 +25,14 @@ public class Gameview {
     private Label mineCounter = new Label("Minor kvar: 10");
 
 
-    public VBox createview() {
+    public HBox createview() {
         GridPane board = new GridPane();
         board.setAlignment(Pos.CENTER);
         board.setStyle("-fx-background-color: #0B1220;");
         board.setHgap(4);
         board.setVgap(4);
+
+
 
         Label title = new Label("MINESWEEPER");
 
@@ -52,6 +55,29 @@ public class Gameview {
         );
         root.setStyle("-fx-background-color: #0B1220;");
         root.getChildren().addAll(title, mineCounter, board);
+
+
+        HBox mainLayout =new HBox(30);
+        mainLayout.setAlignment(Pos.CENTER);
+        mainLayout.setStyle("-fx-background-color: #0B1220");
+        mainLayout.getChildren().add(root);
+
+        VBox highScore = new VBox(10);
+        highScore.setPadding(new Insets(15));
+
+        highScore.setStyle(
+                "-fx-background-color: #16213B;" +
+                        "-fx-background-radius: 12;"
+        );
+        Label highscoreTitle = new Label ("HIGHSCORE:");
+        highscoreTitle.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;"
+        );
+        highScore.getChildren().add(highscoreTitle);
+        mainLayout.getChildren().add(highScore);
+
 
         for (int i = 0; i < 9; i++) {
 
@@ -124,7 +150,7 @@ public class Gameview {
             }
 
         }
-        return root;
+        return mainLayout;
 
     }
 

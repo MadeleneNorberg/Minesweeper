@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 
             Gameview gameView = new Gameview();
 
-            Scene scene = new Scene(gameView.createview(), 500, 580);
+            Scene scene = new Scene(gameView.createview(), 800, 580);
 
             stage.setScene(scene);
             stage.show();

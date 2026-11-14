@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
@@ -20,7 +21,14 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
 public class Gameview {
+
+    private List<Highscore> score = new ArrayList<>();
 
     private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
@@ -32,7 +40,8 @@ public class Gameview {
     private boolean timerStarted = false;
     private Label timeLabel = new Label("Tid: 0s");
     private Timeline timer;
-
+    private Label highscoreLabel = new Label("Inga resultat ännu");
+    Label highscoreTitle = new Label ("HIGHSCORE:");
 
     public HBox createview() {
         setupTimer();
@@ -80,13 +89,13 @@ public class Gameview {
                 "-fx-background-color: #16213B;" +
                         "-fx-background-radius: 12;"
         );
-        Label highscoreTitle = new Label ("HIGHSCORE:");
+
         highscoreTitle.setStyle(
                 "-fx-text-fill: #00DFFF;" +
                         "-fx-font-size: 20px;" +
                         "-fx-font-weight: bold;"
         );
-        highScore.getChildren().add(highscoreTitle);
+        highScore.getChildren().addAll(highscoreTitle,highscoreLabel);
         mainLayout.getChildren().add(highScore);
 
 
@@ -241,6 +250,21 @@ public class Gameview {
 
             timer.setCycleCount(Timeline.INDEFINITE);
         }
+    private void updateHighscore() {
+        StringBuilder text = new StringBuilder();
+        for (Highscore result : score){
+            String name = result.getPlayerName();
+            long time = result.getTime();
+
+            text.append(name);
+            text.append(" - ");
+            text.append(time);
+            text.append(" s");
+            text.append("\n");
+        }
+        highscoreLabel.setText(text.toString());
+
+    }
 
     private void revealAllMines() {
         for(int i = 0; i < 9; i++){
@@ -286,6 +310,25 @@ public class Gameview {
     private void showWin(){
         elapsedTime = getelapsedTime();
         System.out.println("Du klarade spelet på " + elapsedTime + " sekunder!");
+
+
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Highscore");
+        dialog.setHeaderText("Grattis! Du vann!");
+        dialog.setContentText("Ange ditt namn:");
+
+
+        Optional<String> playerName = dialog.showAndWait();
+        if (playerName.isPresent()) {
+            String name = playerName.get();
+
+
+            Highscore result = new Highscore(name, elapsedTime);
+            score.add(result);
+            score.sort(Comparator.comparingLong(Highscore::getTime));
+            updateHighscore();
+        }
+
 
         Button playAgainButton = new Button("Spela igen");
         Stage winStage = new Stage();

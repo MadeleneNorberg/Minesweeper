@@ -1,0 +1,332 @@
+package com.example.minesweeper;
+
+import Minesweeper.Board;
+import Minesweeper.Square;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+public class Gameview {
+    private Board gameboard = new Board();
+    private Button[][] buttons = new Button[9][9];
+    private boolean gameOver = false;
+    private int flagsPlaced = 0;
+    private Label mineCounter = new Label("Minor kvar: 10");
+
+
+    public VBox createview() {
+        GridPane board = new GridPane();
+        board.setAlignment(Pos.CENTER);
+        board.setStyle("-fx-background-color: #0B1220;");
+        board.setHgap(4);
+        board.setVgap(4);
+
+        Label title = new Label("MINESWEEPER");
+
+        title.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 24px;" +
+                        "-fx-font-weight: bold;"
+        );
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.setAlignment(Pos.CENTER);
+
+        VBox root = new VBox();
+        root.setSpacing(8);
+        root.setPadding(new Insets(15));
+        mineCounter.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 4;"
+        );
+        root.setStyle("-fx-background-color: #0B1220;");
+        root.getChildren().addAll(title, mineCounter, board);
+
+        for (int i = 0; i < 9; i++) {
+
+            for (int j = 0; j < 9; j++) {
+                Button button = new Button();
+                buttons[i][j] = button;
+                button.setPrefHeight(48);
+                button.setPrefWidth(48);
+
+                button.setMinSize(48, 48);
+                button.setMaxSize(48, 48);
+                styleHiddenButton(button);
+                board.add(button, j, i);
+
+
+                final int row = i;
+                final int column = j;
+                button.setOnAction(event -> {
+                    if (gameOver) {
+                        return;
+                    }
+                    Square clickedSquare = gameboard.getSquare(row, column);
+                    gameboard.revealSquare(row, column);
+                    updateBoard();
+
+                    if (clickedSquare.hasMine() && clickedSquare.isOpened()) {
+                        gameOver = true;
+                        revealAllMines();
+                        showGameOver();
+                    } else if (gameboard.hasWon()) {
+                        gameOver = true;
+                        showWin();
+
+                    }
+                });
+                button.setOnMouseClicked(event -> {
+                    if (gameOver) {
+                        return;
+                    }
+                    Square clickedSquare = gameboard.getSquare(row, column);
+
+                    if (event.getButton() == MouseButton.SECONDARY) {
+                        if (!clickedSquare.isOpened()) {
+                            clickedSquare.setFlagged(!clickedSquare.isFlagged());
+                            if (clickedSquare.isFlagged()) {
+                                flagsPlaced++;
+                                button.setText("🚩");
+                                button.setStyle(
+                                        "-fx-background-color: #16213B;" +
+                                                "-fx-text-fill: #00E5FF;" +
+                                                "-fx-font-size: 18px;" +
+                                                "-fx-background-radius: 12;" +
+                                                "-fx-border-color: #00A8B5;" +
+                                                "-fx-border-width: 1;" +
+                                                "-fx-border-radius: 12;"
+                                );
+                            } else {
+                                flagsPlaced--;
+                                button.setText("");
+                                styleHiddenButton(button);
+                            }
+                            mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+
+                        }
+                    }
+                });
+
+
+
+            }
+
+        }
+        return root;
+
+    }
+
+    private void updateBoard() {
+
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+
+                Square square = gameboard.getSquare(i, j);
+
+                if (square.isOpened()) {
+                    buttons[i][j].setStyle(
+                            "-fx-background-color: #DCEEFF;" +
+                                    "-fx-text-fill: #1E293B;" +
+                                    "-fx-font-size: 18px;" +
+                                    "-fx-font-weight: bold;" +
+                                    "-fx-background-radius: 5;"
+                    );
+                    if (square.hasMine()) {
+                        buttons[i][j].setText("💣");
+
+                    } else {
+                        int number = square.getNearbyMines();
+                        if (number == 0) {
+                            buttons[i][j].setText("");
+                        } else {
+                            buttons[i][j].setText(String.valueOf(number));
+                        }
+
+
+                        String color = switch (number) {
+                            case 1 -> "#00DFFF";
+                            case 2 -> "#7CFF41";
+                            case 3 -> "#FF9F2D";
+                            case 4 -> "#FFF200";
+                            case 5 -> "#FF4560";
+                            case 6 -> "#B66DFF";
+                            default -> "#FFFFFF";
+                        };
+
+                        DropShadow glow = new DropShadow();
+                        glow.setColor(Color.web(color, 0.4));
+                        glow.setRadius(6);
+                        glow.setSpread(0.1);
+
+                        buttons[i][j].setEffect(glow);
+
+                        buttons[i][j].setStyle(
+                                "-fx-background-color: #304466;"  +
+                                        "-fx-text-fill: " + color + ";" +
+                                        "-fx-font-size: 22px;" +
+                                        "-fx-font-weight: bold;" +
+                                        "-fx-background-radius: 12;"
+                        );
+                    }
+
+                }
+            }
+        }
+    }
+    private void revealAllMines() {
+        for(int i = 0; i < 9; i++){
+            for(int j = 0; j < 9; j++ ){
+                Square square = gameboard.getSquare(i, j);
+                if (square.hasMine()) {
+                    buttons[i][j].setText("💣");
+
+                }
+            }
+        }
+
+    }
+
+    private void showGameOver(){
+
+        Button playAgainButton = new Button("Spela igen");
+        Stage gameOverStage = new Stage();
+        gameOverStage.initStyle(StageStyle.UNDECORATED);
+        gameOverStage.setTitle("");
+
+        Label gameOverLabel = new Label("GAME OVER!");
+        gameOverLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
+
+
+        VBox layout = new VBox();
+        layout.setAlignment(Pos.CENTER);
+        layout.setSpacing(20);
+        layout.getChildren().add(gameOverLabel);
+        layout.getChildren().add(playAgainButton);
+
+        playAgainButton.setOnAction(event -> {
+            gameOverStage.close();
+            restartGame();
+
+        });
+
+
+        Scene gameOverScene = new Scene(layout, 300, 200);
+        gameOverStage.setScene(gameOverScene);
+        gameOverStage.show();
+    }
+    private void showWin(){
+        Button playAgainButton = new Button("Spela igen");
+        Stage winStage = new Stage();
+        winStage.initStyle(StageStyle.UNDECORATED);
+        winStage.setTitle("");
+
+        Label winLabel = new Label(" YOU WIN!");
+        winLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: green;");
+
+        VBox layout = new VBox();
+        layout.setAlignment(Pos.CENTER);
+        layout.setSpacing(20);
+        layout.getChildren().add(winLabel);
+        layout.getChildren().add(playAgainButton);
+
+        playAgainButton.setOnAction(event -> {
+            winStage.close();
+            restartGame();
+        });
+        Scene winScene = new Scene(layout, 300, 200);
+        winStage.setScene(winScene);
+        winStage.show();
+
+
+    }
+    private void restartGame(){
+        gameboard = new Board();
+        gameOver = false;
+
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+                buttons[i][j].setText("");
+                styleHiddenButton(buttons[i][j]);
+
+            }
+        }
+
+        flagsPlaced = 0;
+        mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+    }
+    public void showWelcome() {
+        Stage welcomeStage = new Stage();
+        welcomeStage.initModality(Modality.APPLICATION_MODAL);
+
+        welcomeStage.setTitle("Välkommen");
+        welcomeStage.initStyle(StageStyle.UNDECORATED);
+
+        Label welcomeText = new Label("VÄLKOMMEN TILL MINESWEEPER!");
+
+        welcomeText.setStyle(
+                "-fx-text-fill: #00DFFF;" +
+                        "-fx-font-size: 22px;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        Button startButton = new Button("STARTA SPELET");
+
+        startButton.setStyle(
+                "-fx-background-color: #00A8B5;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;"
+        );
+
+        startButton.setOnAction(event -> welcomeStage.close());
+
+        VBox layout = new VBox(20);
+        layout.setAlignment(Pos.CENTER);
+        layout.setStyle("-fx-background-color: #0B1220;");
+        layout.getChildren().addAll(welcomeText, startButton);
+
+        Scene welcomeScene = new Scene(layout, 420, 200);
+
+        welcomeStage.setScene(welcomeScene);
+        welcomeStage.showAndWait();
+    }
+
+
+    private void styleHiddenButton(Button button) {
+
+        button.setStyle(
+                "-fx-background-color: #16213B;" +
+                        "-fx-text-fill: #00E5FF;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-border-color: #00A8B5;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 12;"
+        );
+
+        DropShadow neonGlow = new DropShadow();
+        neonGlow.setColor(Color.web("#00E5FF", 0.35));
+        neonGlow.setRadius(5);
+        neonGlow.setSpread(0.1);
+
+        button.setEffect(neonGlow);
+    }
+
+
+
+}
+

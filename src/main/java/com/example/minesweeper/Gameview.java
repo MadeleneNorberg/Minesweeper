@@ -2,6 +2,8 @@ package com.example.minesweeper;
 
 import Minesweeper.Board;
 import Minesweeper.Square;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -16,21 +18,30 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.util.Duration;
 
 public class Gameview {
+
     private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
     private boolean gameOver = false;
     private int flagsPlaced = 0;
     private Label mineCounter = new Label("Minor kvar: 10");
+    private long startTime;
+    private long elapsedTime;
+    private boolean timerStarted = false;
+    private Label timeLabel = new Label("Tid: 0s");
+    private Timeline timer;
 
 
     public HBox createview() {
+        setupTimer();
         GridPane board = new GridPane();
         board.setAlignment(Pos.CENTER);
         board.setStyle("-fx-background-color: #0B1220;");
         board.setHgap(4);
         board.setVgap(4);
+
 
 
 
@@ -54,7 +65,7 @@ public class Gameview {
                         "-fx-padding: 4;"
         );
         root.setStyle("-fx-background-color: #0B1220;");
-        root.getChildren().addAll(title, mineCounter, board);
+        root.getChildren().addAll(title, mineCounter,timeLabel, board);
 
 
         HBox mainLayout =new HBox(30);
@@ -99,6 +110,12 @@ public class Gameview {
                     if (gameOver) {
                         return;
                     }
+                        if(!timerStarted){
+                            startTime = System.currentTimeMillis();
+                            timerStarted = true;
+                            timer.play();
+                        }
+
                     Square clickedSquare = gameboard.getSquare(row, column);
                     gameboard.revealSquare(row, column);
                     updateBoard();
@@ -211,6 +228,20 @@ public class Gameview {
             }
         }
     }
+    private long getelapsedTime (){
+        return (System.currentTimeMillis() - startTime) /1000;
+
+    }
+    private void setupTimer(){
+            timer = new Timeline(
+                    new KeyFrame(Duration.seconds(1), event -> {
+                        timeLabel.setText("Tid: " + getelapsedTime() + " s");
+                    })
+            );
+
+            timer.setCycleCount(Timeline.INDEFINITE);
+        }
+
     private void revealAllMines() {
         for(int i = 0; i < 9; i++){
             for(int j = 0; j < 9; j++ ){
@@ -225,7 +256,7 @@ public class Gameview {
     }
 
     private void showGameOver(){
-
+        timer.stop();
         Button playAgainButton = new Button("Spela igen");
         Stage gameOverStage = new Stage();
         gameOverStage.initStyle(StageStyle.UNDECORATED);
@@ -253,6 +284,9 @@ public class Gameview {
         gameOverStage.show();
     }
     private void showWin(){
+        elapsedTime = getelapsedTime();
+        System.out.println("Du klarade spelet på " + elapsedTime + " sekunder!");
+
         Button playAgainButton = new Button("Spela igen");
         Stage winStage = new Stage();
         winStage.initStyle(StageStyle.UNDECORATED);
@@ -281,6 +315,10 @@ public class Gameview {
         gameboard = new Board();
         gameOver = false;
 
+        timerStarted = false;
+        elapsedTime = 0;
+        timeLabel.setText("Tid: 0 s");
+
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
                 buttons[i][j].setText("");
@@ -292,8 +330,9 @@ public class Gameview {
         flagsPlaced = 0;
         mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
     }
-    public void showWelcome() {
+    public void showWelcome(Stage mainStage) {
         Stage welcomeStage = new Stage();
+        welcomeStage.initOwner(mainStage);
         welcomeStage.initModality(Modality.APPLICATION_MODAL);
 
         welcomeStage.setTitle("Välkommen");

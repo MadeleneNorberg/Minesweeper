@@ -15,7 +15,7 @@ import javafx.stage.Stage;
 
             stage.setScene(scene);
             stage.show();
-            gameView.showWelcome();
+            gameView.showWelcome(stage);
         }
 
         public static void main(String[] args) {

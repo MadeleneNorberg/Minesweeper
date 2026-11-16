@@ -1,5 +1,7 @@
 package com.example.minesweeper;
-
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
 import Minesweeper.Board;
 import Minesweeper.Square;
 import javafx.animation.KeyFrame;
@@ -21,6 +23,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -58,7 +61,7 @@ public class Gameview {
 
         title.setStyle(
                 "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 24px;" +
+                        "-fx-font-size: 22px;" +
                         "-fx-font-weight: bold;"
         );
         title.setMaxWidth(Double.MAX_VALUE);
@@ -69,7 +72,7 @@ public class Gameview {
         root.setPadding(new Insets(15));
         mineCounter.setStyle(
                 "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 20px;" +
+                        "-fx-font-size: 16px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-padding: 4;"
         );
@@ -85,7 +88,16 @@ public class Gameview {
         VBox highScore = new VBox(10);
         highScore.setPadding(new Insets(15));
 
-        highScore.setStyle(
+        timeLabel.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;"
+        );
+        highscoreLabel.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;"
+        );
+    highScore.setStyle(
                 "-fx-background-color: #16213B;" +
                         "-fx-background-radius: 12;"
         );
@@ -97,6 +109,7 @@ public class Gameview {
         );
         highScore.getChildren().addAll(highscoreTitle,highscoreLabel);
         mainLayout.getChildren().add(highScore);
+        loadHighscores();
 
 
         for (int i = 0; i < 9; i++) {
@@ -265,6 +278,23 @@ public class Gameview {
         highscoreLabel.setText(text.toString());
 
     }
+    private void saveHighscores() {
+
+            try {
+                FileWriter writer = new FileWriter("highscores.txt");
+                for (Highscore result : score) {
+                    writer.write(result.getPlayerName());
+                    writer.write(";");
+                    writer.write(String.valueOf(result.getTime()));
+                    writer.write("\n");
+
+                }
+                writer.close();
+            } catch (IOException e) {
+                System.out.println("Kunde inte spara highscore!");
+            }
+
+        }
 
     private void revealAllMines() {
         for(int i = 0; i < 9; i++){
@@ -278,6 +308,26 @@ public class Gameview {
         }
 
     }
+    private void loadHighscores() {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader("highscores.txt"));
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(";");
+                String name = parts[0];
+                long time = Long.parseLong(parts[1]);
+                Highscore result = new Highscore(name, time);
+                score.add(result);
+            }
+            reader.close();
+            score.sort(Comparator.comparingLong(Highscore::getTime));
+            updateHighscore();
+        } catch (IOException e) {
+            System.out.println("Kunde inte läsa highscore!");
+        }
+    }
+
 
     private void showGameOver(){
         timer.stop();
@@ -327,7 +377,9 @@ public class Gameview {
             score.add(result);
             score.sort(Comparator.comparingLong(Highscore::getTime));
             updateHighscore();
+            saveHighscores();
         }
+
 
 
         Button playAgainButton = new Button("Spela igen");

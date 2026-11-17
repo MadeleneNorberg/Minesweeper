@@ -43,6 +43,7 @@ public class Gameview {
     private boolean timerStarted = false;
     private Label timeLabel = new Label("Tid: 0s");
     private Timeline timer;
+    private VBox highScore;
     private Label highscoreLabel = new Label("Inga resultat ännu");
     Label highscoreTitle = new Label ("HIGHSCORE:");
 
@@ -85,7 +86,7 @@ public class Gameview {
         mainLayout.setStyle("-fx-background-color: #0B1220");
         mainLayout.getChildren().add(root);
 
-        VBox highScore = new VBox(10);
+        highScore = new VBox(10);
         highScore.setPadding(new Insets(15));
 
         timeLabel.setStyle(
@@ -295,19 +296,6 @@ public class Gameview {
             }
 
         }
-
-    private void revealAllMines() {
-        for(int i = 0; i < 9; i++){
-            for(int j = 0; j < 9; j++ ){
-                Square square = gameboard.getSquare(i, j);
-                if (square.hasMine()) {
-                    buttons[i][j].setText("💣");
-
-                }
-            }
-        }
-
-    }
     private void loadHighscores() {
         try {
             BufferedReader reader = new BufferedReader(new FileReader("highscores.txt"));
@@ -329,35 +317,54 @@ public class Gameview {
     }
 
 
+    private void revealAllMines() {
+        for(int i = 0; i < 9; i++){
+            for(int j = 0; j < 9; j++ ){
+                Square square = gameboard.getSquare(i, j);
+                if (square.hasMine()) {
+                    buttons[i][j].setText("💣");
+
+                }
+            }
+        }
+
+    }
+
+
     private void showGameOver(){
         timer.stop();
+        highScore.getChildren().clear();
         Button playAgainButton = new Button("Spela igen");
-        Stage gameOverStage = new Stage();
-        gameOverStage.initStyle(StageStyle.UNDECORATED);
-        gameOverStage.setTitle("");
+        playAgainButton.setStyle(
+                "-fx-background-color: #00DFFF;" +
+                        "-fx-text-fill: #101827;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 8px;" +
+                        "-fx-padding: 10px 20px;"
+        );
+
 
         Label gameOverLabel = new Label("GAME OVER!");
-        gameOverLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
+        gameOverLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
 
 
-        VBox layout = new VBox();
-        layout.setAlignment(Pos.CENTER);
-        layout.setSpacing(20);
-        layout.getChildren().add(gameOverLabel);
-        layout.getChildren().add(playAgainButton);
+
+        highScore.getChildren().addAll(gameOverLabel, playAgainButton);
 
         playAgainButton.setOnAction(event -> {
-            gameOverStage.close();
             restartGame();
+            highScore.getChildren().clear();
+            highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
 
         });
 
 
-        Scene gameOverScene = new Scene(layout, 300, 200);
-        gameOverStage.setScene(gameOverScene);
-        gameOverStage.show();
+
+
     }
     private void showWin(){
+        timer.stop();
         elapsedTime = getelapsedTime();
         System.out.println("Du klarade spelet på " + elapsedTime + " sekunder!");
 
@@ -379,30 +386,23 @@ public class Gameview {
             updateHighscore();
             saveHighscores();
         }
+        highScore.getChildren().clear();
 
 
 
         Button playAgainButton = new Button("Spela igen");
-        Stage winStage = new Stage();
-        winStage.initStyle(StageStyle.UNDECORATED);
-        winStage.setTitle("");
 
         Label winLabel = new Label(" YOU WIN!");
         winLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: green;");
+        highScore.getChildren().addAll(winLabel, playAgainButton);
 
-        VBox layout = new VBox();
-        layout.setAlignment(Pos.CENTER);
-        layout.setSpacing(20);
-        layout.getChildren().add(winLabel);
-        layout.getChildren().add(playAgainButton);
 
         playAgainButton.setOnAction(event -> {
-            winStage.close();
             restartGame();
+            highScore.getChildren().clear();
+            highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
         });
-        Scene winScene = new Scene(layout, 300, 200);
-        winStage.setScene(winScene);
-        winStage.show();
+
 
 
     }

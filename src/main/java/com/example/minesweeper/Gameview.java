@@ -1,7 +1,5 @@
 package com.example.minesweeper;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
+
 import Minesweeper.Board;
 import Minesweeper.Square;
 import javafx.animation.KeyFrame;
@@ -23,6 +21,9 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -161,25 +162,30 @@ public class Gameview {
 
                     if (event.getButton() == MouseButton.SECONDARY) {
                         if (!clickedSquare.isOpened()) {
-                            clickedSquare.setFlagged(!clickedSquare.isFlagged());
-                            if (clickedSquare.isFlagged()) {
-                                flagsPlaced++;
-                                button.setText("🚩");
-                                button.setStyle(
-                                        "-fx-background-color: #16213B;" +
-                                                "-fx-text-fill: #00E5FF;" +
-                                                "-fx-font-size: 18px;" +
-                                                "-fx-background-radius: 12;" +
-                                                "-fx-border-color: #00A8B5;" +
-                                                "-fx-border-width: 1;" +
-                                                "-fx-border-radius: 12;"
-                                );
-                            } else {
-                                flagsPlaced--;
-                                button.setText("");
-                                styleHiddenButton(button);
+
+                            if (flagsPlaced < 10 || clickedSquare.isFlagged()) {
+
+
+                                clickedSquare.setFlagged(!clickedSquare.isFlagged());
+                                if (clickedSquare.isFlagged()) {
+                                    flagsPlaced++;
+                                    button.setText("🚩");
+                                    button.setStyle(
+                                            "-fx-background-color: #16213B;" +
+                                                    "-fx-text-fill: #00E5FF;" +
+                                                    "-fx-font-size: 18px;" +
+                                                    "-fx-background-radius: 12;" +
+                                                    "-fx-border-color: #00A8B5;" +
+                                                    "-fx-border-width: 1;" +
+                                                    "-fx-border-radius: 12;"
+                                    );
+                                } else {
+                                    flagsPlaced--;
+                                    button.setText("");
+                                    styleHiddenButton(button);
+                                }
+                                mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
                             }
-                            mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
 
                         }
                     }
@@ -313,6 +319,8 @@ public class Gameview {
             updateHighscore();
         } catch (IOException e) {
             System.out.println("Kunde inte läsa highscore!");
+        } catch (NumberFormatException e) {
+            System.out.println("Felaktigt format i highscore-filen!");
         }
     }
 
@@ -366,7 +374,7 @@ public class Gameview {
     private void showWin(){
         timer.stop();
         elapsedTime = getelapsedTime();
-        System.out.println("Du klarade spelet på " + elapsedTime + " sekunder!");
+        
 
 
         TextInputDialog dialog = new TextInputDialog();

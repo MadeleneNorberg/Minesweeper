@@ -10,12 +10,12 @@ import javafx.stage.Stage;
             stage.setTitle("Minesweeper");
 
             Gameview gameView = new Gameview();
-
+            WelcomeView welcomeView = new WelcomeView();
             Scene scene = new Scene(gameView.createview(), 800, 580);
 
             stage.setScene(scene);
             stage.show();
-            gameView.showWelcome(stage);
+            welcomeView.showWelcome(stage);
         }
 
         public static void main(String[] args) {

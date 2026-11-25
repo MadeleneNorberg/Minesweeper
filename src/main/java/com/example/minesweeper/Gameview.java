@@ -32,8 +32,7 @@ import java.util.Optional;
 
 public class Gameview {
 
-    private List<Highscore> score = new ArrayList<>();
-
+    private HighscoreManager highscoreManager = new HighscoreManager();
     private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
     private boolean gameOver = false;
@@ -111,7 +110,8 @@ public class Gameview {
         );
         highScore.getChildren().addAll(highscoreTitle,highscoreLabel);
         mainLayout.getChildren().add(highScore);
-        loadHighscores();
+        highscoreManager.loadHighscores();
+        updateHighscore();
 
 
         for (int i = 0; i < 9; i++) {
@@ -272,7 +272,7 @@ public class Gameview {
         }
     private void updateHighscore() {
         StringBuilder text = new StringBuilder();
-        for (Highscore result : score){
+        for (Highscore result : highscoreManager.getScore()) {
             String name = result.getPlayerName();
             long time = result.getTime();
 
@@ -285,44 +285,8 @@ public class Gameview {
         highscoreLabel.setText(text.toString());
 
     }
-    private void saveHighscores() {
 
-            try {
-                FileWriter writer = new FileWriter("highscores.txt");
-                for (Highscore result : score) {
-                    writer.write(result.getPlayerName());
-                    writer.write(";");
-                    writer.write(String.valueOf(result.getTime()));
-                    writer.write("\n");
 
-                }
-                writer.close();
-            } catch (IOException e) {
-                System.out.println("Kunde inte spara highscore!");
-            }
-
-        }
-    private void loadHighscores() {
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader("highscores.txt"));
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(";");
-                String name = parts[0];
-                long time = Long.parseLong(parts[1]);
-                Highscore result = new Highscore(name, time);
-                score.add(result);
-            }
-            reader.close();
-            score.sort(Comparator.comparingLong(Highscore::getTime));
-            updateHighscore();
-        } catch (IOException e) {
-            System.out.println("Kunde inte läsa highscore!");
-        } catch (NumberFormatException e) {
-            System.out.println("Felaktigt format i highscore-filen!");
-        }
-    }
 
 
     private void revealAllMines() {
@@ -374,7 +338,7 @@ public class Gameview {
     private void showWin(){
         timer.stop();
         elapsedTime = getelapsedTime();
-        
+
 
 
         TextInputDialog dialog = new TextInputDialog();
@@ -389,10 +353,10 @@ public class Gameview {
 
 
             Highscore result = new Highscore(name, elapsedTime);
-            score.add(result);
-            score.sort(Comparator.comparingLong(Highscore::getTime));
+            highscoreManager.addScore(result);
+
             updateHighscore();
-            saveHighscores();
+            highscoreManager.saveHighscores();
         }
         highScore.getChildren().clear();
 
@@ -433,44 +397,7 @@ public class Gameview {
         flagsPlaced = 0;
         mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
     }
-    public void showWelcome(Stage mainStage) {
-        Stage welcomeStage = new Stage();
-        welcomeStage.initOwner(mainStage);
-        welcomeStage.initModality(Modality.APPLICATION_MODAL);
 
-        welcomeStage.setTitle("Välkommen");
-        welcomeStage.initStyle(StageStyle.UNDECORATED);
-
-        Label welcomeText = new Label("VÄLKOMMEN TILL MINESWEEPER!");
-
-        welcomeText.setStyle(
-                "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 22px;" +
-                        "-fx-font-weight: bold;"
-        );
-
-        Button startButton = new Button("STARTA SPELET");
-
-        startButton.setStyle(
-                "-fx-background-color: #00A8B5;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 10;"
-        );
-
-        startButton.setOnAction(event -> welcomeStage.close());
-
-        VBox layout = new VBox(20);
-        layout.setAlignment(Pos.CENTER);
-        layout.setStyle("-fx-background-color: #0B1220;");
-        layout.getChildren().addAll(welcomeText, startButton);
-
-        Scene welcomeScene = new Scene(layout, 420, 200);
-
-        welcomeStage.setScene(welcomeScene);
-        welcomeStage.showAndWait();
-    }
 
 
     private void styleHiddenButton(Button button) {

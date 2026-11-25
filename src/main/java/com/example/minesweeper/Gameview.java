@@ -33,22 +33,21 @@ import java.util.Optional;
 public class Gameview {
 
     private HighscoreManager highscoreManager = new HighscoreManager();
+    private GameTimer gameTimer = new GameTimer();
     private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
     private boolean gameOver = false;
     private int flagsPlaced = 0;
     private Label mineCounter = new Label("Minor kvar: 10");
-    private long startTime;
-    private long elapsedTime;
-    private boolean timerStarted = false;
+
     private Label timeLabel = new Label("Tid: 0s");
-    private Timeline timer;
+
     private VBox highScore;
     private Label highscoreLabel = new Label("Inga resultat ännu");
     Label highscoreTitle = new Label ("HIGHSCORE:");
 
     public HBox createview() {
-        setupTimer();
+        gameTimer.setupTimer(timeLabel);
         GridPane board = new GridPane();
         board.setAlignment(Pos.CENTER);
         board.setStyle("-fx-background-color: #0B1220;");
@@ -134,11 +133,7 @@ public class Gameview {
                     if (gameOver) {
                         return;
                     }
-                        if(!timerStarted){
-                            startTime = System.currentTimeMillis();
-                            timerStarted = true;
-                            timer.play();
-                        }
+                      gameTimer.start();
 
                     Square clickedSquare = gameboard.getSquare(row, column);
                     gameboard.revealSquare(row, column);
@@ -257,19 +252,9 @@ public class Gameview {
             }
         }
     }
-    private long getelapsedTime (){
-        return (System.currentTimeMillis() - startTime) /1000;
 
-    }
-    private void setupTimer(){
-            timer = new Timeline(
-                    new KeyFrame(Duration.seconds(1), event -> {
-                        timeLabel.setText("Tid: " + getelapsedTime() + " s");
-                    })
-            );
 
-            timer.setCycleCount(Timeline.INDEFINITE);
-        }
+
     private void updateHighscore() {
         StringBuilder text = new StringBuilder();
         for (Highscore result : highscoreManager.getScore()) {
@@ -304,7 +289,7 @@ public class Gameview {
 
 
     private void showGameOver(){
-        timer.stop();
+        gameTimer.stop();
         highScore.getChildren().clear();
         Button playAgainButton = new Button("Spela igen");
         playAgainButton.setStyle(
@@ -336,8 +321,8 @@ public class Gameview {
 
     }
     private void showWin(){
-        timer.stop();
-        elapsedTime = getelapsedTime();
+        gameTimer.stop();
+        long elapsedTime = gameTimer.getElapsedTime();
 
 
 
@@ -382,8 +367,7 @@ public class Gameview {
         gameboard = new Board();
         gameOver = false;
 
-        timerStarted = false;
-        elapsedTime = 0;
+        gameTimer.reset();
         timeLabel.setText("Tid: 0 s");
 
         for (int i = 0; i < 9; i++) {

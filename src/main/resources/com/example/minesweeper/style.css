@@ -1,0 +1,19 @@
+.hidden-button {
+    -fx-background-color: #16213B;
+    -fx-text-fill: #00E5FF;
+     -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-border-color: #00A8B5;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 229, 255, 0.35), 5, 0.1, 0, 0);
+}
+
+.opened-button {
+    -fx-background-color: #304466;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+
+}

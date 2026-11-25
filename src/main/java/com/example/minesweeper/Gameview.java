@@ -2,11 +2,8 @@ package com.example.minesweeper;
 
 import Minesweeper.Board;
 import Minesweeper.Square;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
@@ -16,18 +13,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
-import javafx.util.Duration;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 
 public class Gameview {
@@ -240,12 +226,9 @@ public class Gameview {
                         buttons[i][j].setEffect(glow);
 
                         buttons[i][j].setStyle(
-                                "-fx-background-color: #304466;"  +
-                                        "-fx-text-fill: " + color + ";" +
-                                        "-fx-font-size: 22px;" +
-                                        "-fx-font-weight: bold;" +
-                                        "-fx-background-radius: 12;"
+                                "-fx-text-fill: " + color + ";
                         );
+                        buttons[i][j].getStyleClass().remove("hidden-button");
                     }
 
                 }
@@ -383,28 +366,13 @@ public class Gameview {
     }
 
 
-
     private void styleHiddenButton(Button button) {
+        button.setStyle("");
 
-        button.setStyle(
-                "-fx-background-color: #16213B;" +
-                        "-fx-text-fill: #00E5FF;" +
-                        "-fx-font-size: 20px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-border-color: #00A8B5;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: 12;"
-        );
-
-        DropShadow neonGlow = new DropShadow();
-        neonGlow.setColor(Color.web("#00E5FF", 0.35));
-        neonGlow.setRadius(5);
-        neonGlow.setSpread(0.1);
-
-        button.setEffect(neonGlow);
+        if (!button.getStyleClass().contains("hidden-button")) {
+            button.getStyleClass().add("hidden-button");
+        }
     }
-
 
 
 }

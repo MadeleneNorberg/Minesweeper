@@ -17,3 +17,77 @@
     -fx-background-radius: 12;
 
 }
+
+.mine-button{
+    -fx-background-color: #DCEEFF;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+
+}
+
+.flagged-button {
+    -fx-background-color: #16213B;
+    -fx-text-fill: #00E5FF;
+    -fx-font-size: 18px;
+    -fx-background-radius: 12;
+    -fx-border-color: #00A8B5;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+
+}
+
+.game-title{
+    -fx-text-fill: #00DFFF;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.mine-counter{
+    -fx-text-fill: #00DFFF;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 4;
+
+}
+.time-label{
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.highscore-panel{
+    -fx-background-color: #16213B;
+    -fx-background-radius: 12;
+}
+.highscore-title{
+    -fx-text-fill: #00DFFF;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+.highscore-label{
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+}
+.game-background{
+    -fx-background-color: #0B1220;
+}
+.play-again-button{
+    -fx-background-color: #00DFFF;
+    -fx-text-fill: #101827;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 20px;
+
+}
+.game-over-label{
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d32f2f;
+}
+.win-label{
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: green;
+}

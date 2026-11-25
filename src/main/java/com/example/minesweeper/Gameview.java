@@ -13,7 +13,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-
 import java.util.Optional;
 
 public class Gameview {
@@ -30,153 +29,35 @@ public class Gameview {
 
     private VBox highScore;
     private Label highscoreLabel = new Label("Inga resultat ännu");
-    Label highscoreTitle = new Label ("HIGHSCORE:");
+    Label highscoreTitle = new Label("HIGHSCORE:");
 
-    public HBox createview() {
+    public HBox createView() {
         gameTimer.setupTimer(timeLabel);
-        GridPane board = new GridPane();
-        board.setAlignment(Pos.CENTER);
-        board.setStyle("-fx-background-color: #0B1220;");
-        board.setHgap(4);
-        board.setVgap(4);
-
-
-
-
-        Label title = new Label("MINESWEEPER");
-
-        title.setStyle(
-                "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 22px;" +
-                        "-fx-font-weight: bold;"
-        );
-        title.setMaxWidth(Double.MAX_VALUE);
-        title.setAlignment(Pos.CENTER);
+        GridPane board = createBoard();
+        Label title = createTitle();
 
         VBox root = new VBox();
         root.setSpacing(8);
         root.setPadding(new Insets(15));
-        mineCounter.setStyle(
-                "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 4;"
-        );
-        root.setStyle("-fx-background-color: #0B1220;");
-        root.getChildren().addAll(title, mineCounter,timeLabel, board);
+        mineCounter.getStyleClass().add("mine-counter");
+        root.getStyleClass().add("game-background");
+        root.getChildren().addAll(title, mineCounter, timeLabel, board);
 
 
-        HBox mainLayout =new HBox(30);
+        HBox mainLayout = new HBox(30);
         mainLayout.setAlignment(Pos.CENTER);
-        mainLayout.setStyle("-fx-background-color: #0B1220");
+        mainLayout.getStyleClass().add("game-background");
         mainLayout.getChildren().add(root);
 
-        highScore = new VBox(10);
-        highScore.setPadding(new Insets(15));
 
-        timeLabel.setStyle(
-                "-fx-text-fill: white;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;"
-        );
-        highscoreLabel.setStyle(
-                "-fx-text-fill: white;" +
-                        "-fx-font-size: 16px;"
-        );
-    highScore.setStyle(
-                "-fx-background-color: #16213B;" +
-                        "-fx-background-radius: 12;"
-        );
-
-        highscoreTitle.setStyle(
-                "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 20px;" +
-                        "-fx-font-weight: bold;"
-        );
-        highScore.getChildren().addAll(highscoreTitle,highscoreLabel);
+        timeLabel.getStyleClass().add("time-label");
+        highScore = createHighscorePanel();
         mainLayout.getChildren().add(highScore);
         highscoreManager.loadHighscores();
         updateHighscore();
 
+        createButtons(board);
 
-        for (int i = 0; i < 9; i++) {
-
-            for (int j = 0; j < 9; j++) {
-                Button button = new Button();
-                buttons[i][j] = button;
-                button.setPrefHeight(48);
-                button.setPrefWidth(48);
-
-                button.setMinSize(48, 48);
-                button.setMaxSize(48, 48);
-                styleHiddenButton(button);
-                board.add(button, j, i);
-
-
-                final int row = i;
-                final int column = j;
-                button.setOnAction(event -> {
-                    if (gameOver) {
-                        return;
-                    }
-                      gameTimer.start();
-
-                    Square clickedSquare = gameboard.getSquare(row, column);
-                    gameboard.revealSquare(row, column);
-                    updateBoard();
-
-                    if (clickedSquare.hasMine() && clickedSquare.isOpened()) {
-                        gameOver = true;
-                        revealAllMines();
-                        showGameOver();
-                    } else if (gameboard.hasWon()) {
-                        gameOver = true;
-                        showWin();
-
-                    }
-                });
-                button.setOnMouseClicked(event -> {
-                    if (gameOver) {
-                        return;
-                    }
-                    Square clickedSquare = gameboard.getSquare(row, column);
-
-                    if (event.getButton() == MouseButton.SECONDARY) {
-                        if (!clickedSquare.isOpened()) {
-
-                            if (flagsPlaced < 10 || clickedSquare.isFlagged()) {
-
-
-                                clickedSquare.setFlagged(!clickedSquare.isFlagged());
-                                if (clickedSquare.isFlagged()) {
-                                    flagsPlaced++;
-                                    button.setText("🚩");
-                                    button.setStyle(
-                                            "-fx-background-color: #16213B;" +
-                                                    "-fx-text-fill: #00E5FF;" +
-                                                    "-fx-font-size: 18px;" +
-                                                    "-fx-background-radius: 12;" +
-                                                    "-fx-border-color: #00A8B5;" +
-                                                    "-fx-border-width: 1;" +
-                                                    "-fx-border-radius: 12;"
-                                    );
-                                } else {
-                                    flagsPlaced--;
-                                    button.setText("");
-                                    styleHiddenButton(button);
-                                }
-                                mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
-                            }
-
-                        }
-                    }
-                });
-
-
-
-            }
-
-        }
         return mainLayout;
 
     }
@@ -189,14 +70,10 @@ public class Gameview {
                 Square square = gameboard.getSquare(i, j);
 
                 if (square.isOpened()) {
-                    buttons[i][j].setStyle(
-                            "-fx-background-color: #DCEEFF;" +
-                                    "-fx-text-fill: #1E293B;" +
-                                    "-fx-font-size: 18px;" +
-                                    "-fx-font-weight: bold;" +
-                                    "-fx-background-radius: 5;"
-                    );
+                    buttons[i][j].setStyle("");
+
                     if (square.hasMine()) {
+                        setButtonStyle(buttons[i][j], "mine-button");
                         buttons[i][j].setText("💣");
 
                     } else {
@@ -225,17 +102,15 @@ public class Gameview {
 
                         buttons[i][j].setEffect(glow);
 
-                        buttons[i][j].setStyle(
-                                "-fx-text-fill: " + color + ";
-                        );
-                        buttons[i][j].getStyleClass().remove("hidden-button");
+                        buttons[i][j].setStyle("-fx-text-fill: " + color);
+                        setButtonStyle(buttons[i][j], "opened-button");
                     }
+
 
                 }
             }
         }
     }
-
 
 
     private void updateHighscore() {
@@ -254,12 +129,9 @@ public class Gameview {
 
     }
 
-
-
-
     private void revealAllMines() {
-        for(int i = 0; i < 9; i++){
-            for(int j = 0; j < 9; j++ ){
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
                 Square square = gameboard.getSquare(i, j);
                 if (square.hasMine()) {
                     buttons[i][j].setText("💣");
@@ -271,23 +143,14 @@ public class Gameview {
     }
 
 
-    private void showGameOver(){
+    private void showGameOver() {
         gameTimer.stop();
         highScore.getChildren().clear();
         Button playAgainButton = new Button("Spela igen");
-        playAgainButton.setStyle(
-                "-fx-background-color: #00DFFF;" +
-                        "-fx-text-fill: #101827;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8px;" +
-                        "-fx-padding: 10px 20px;"
-        );
-
+        playAgainButton.getStyleClass().add("play-again-button");
 
         Label gameOverLabel = new Label("GAME OVER!");
-        gameOverLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
-
+        gameOverLabel.getStyleClass().add("game-over-label");
 
 
         highScore.getChildren().addAll(gameOverLabel, playAgainButton);
@@ -300,13 +163,11 @@ public class Gameview {
         });
 
 
-
-
     }
-    private void showWin(){
+
+    private void showWin() {
         gameTimer.stop();
         long elapsedTime = gameTimer.getElapsedTime();
-
 
 
         TextInputDialog dialog = new TextInputDialog();
@@ -329,11 +190,11 @@ public class Gameview {
         highScore.getChildren().clear();
 
 
-
         Button playAgainButton = new Button("Spela igen");
+        playAgainButton.getStyleClass().add("play-again-button");
 
         Label winLabel = new Label(" YOU WIN!");
-        winLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: green;");
+        winLabel.getStyleClass().add("win-label");
         highScore.getChildren().addAll(winLabel, playAgainButton);
 
 
@@ -344,9 +205,9 @@ public class Gameview {
         });
 
 
-
     }
-    private void restartGame(){
+
+    private void restartGame() {
         gameboard = new Board();
         gameOver = false;
 
@@ -368,12 +229,137 @@ public class Gameview {
 
     private void styleHiddenButton(Button button) {
         button.setStyle("");
-
-        if (!button.getStyleClass().contains("hidden-button")) {
-            button.getStyleClass().add("hidden-button");
-        }
+        setButtonStyle(button, "hidden-button");
     }
 
+    private void setButtonStyle(Button button, String styleClass) {
+        button.getStyleClass().remove("opened-button");
+        button.getStyleClass().remove("mine-button");
+        button.getStyleClass().remove("flagged-button");
+        button.getStyleClass().remove("hidden-button");
+        button.getStyleClass().add(styleClass);
 
+    }
+
+    private GridPane createBoard() {
+        GridPane board = new GridPane();
+        board.setAlignment(Pos.CENTER);
+        board.getStyleClass().add("game-background");
+        board.setHgap(4);
+        board.setVgap(4);
+
+        return board;
+    }
+
+    private Label createTitle() {
+        Label title = new Label("MINESWEEPER");
+        title.getStyleClass().add("game-title");
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.setAlignment(Pos.CENTER);
+
+        return title;
+    }
+
+    private VBox createHighscorePanel() {
+        highScore = new VBox(10);
+        highScore.setPadding(new Insets(15));
+        highscoreLabel.getStyleClass().add("highscore-label");
+
+        highScore.getStyleClass().add("highscore-panel");
+
+        highscoreTitle.getStyleClass().add("highscore-title");
+
+        highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
+
+        return highScore;
+
+    }
+
+    private void createButtons(GridPane board) {
+        for (int i = 0; i < 9; i++) {
+
+            for (int j = 0; j < 9; j++) {
+                Button button = new Button();
+                buttons[i][j] = button;
+                button.setPrefHeight(48);
+                button.setPrefWidth(48);
+
+                button.setMinSize(48, 48);
+                button.setMaxSize(48, 48);
+                styleHiddenButton(button);
+                board.add(button, j, i);
+
+
+                final int row = i;
+                final int column = j;
+                button.setOnAction(event -> {
+                    handleLeftClick(row, column);
+
+                });
+                button.setOnMouseClicked(event -> {
+                    if (event.getButton() == MouseButton.SECONDARY) {
+                        handleRightClick(row, column, button);
+
+                    }
+                });
+
+
+            }
+
+        }
+
+
+    }
+
+    private void handleLeftClick(int row, int column) {
+        if (gameOver) {
+            return;
+        }
+        gameTimer.start();
+
+        Square clickedSquare = gameboard.getSquare(row, column);
+        gameboard.revealSquare(row, column);
+        updateBoard();
+
+        if (clickedSquare.hasMine() && clickedSquare.isOpened()) {
+            gameOver = true;
+            revealAllMines();
+            showGameOver();
+        } else if (gameboard.hasWon()) {
+            gameOver = true;
+            showWin();
+
+        }
+
+
+    }
+
+    private void handleRightClick(int row, int column, Button button) {
+        if (gameOver) {
+            return;
+        }
+        Square clickedSquare = gameboard.getSquare(row, column);
+        if (!clickedSquare.isOpened()) {
+
+            if (flagsPlaced < 10 || clickedSquare.isFlagged()) {
+
+
+                clickedSquare.setFlagged(!clickedSquare.isFlagged());
+                if (clickedSquare.isFlagged()) {
+                    flagsPlaced++;
+                    button.setText("🚩");
+
+                    button.getStyleClass().remove("hidden-button");
+                    setButtonStyle(button, "flagged-button");
+
+                } else {
+                    flagsPlaced--;
+                    button.setText("");
+                    styleHiddenButton(button);
+                }
+                mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+            }
+        }
+    }
 }
 

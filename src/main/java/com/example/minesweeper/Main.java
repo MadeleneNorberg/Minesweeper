@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 
             Gameview gameView = new Gameview();
             WelcomeView welcomeView = new WelcomeView();
-            Scene scene = new Scene(gameView.createview(), 800, 580);
+            Scene scene = new Scene(gameView.createView(), 800, 580);
             scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
 
             stage.setScene(scene);
@@ -22,4 +22,6 @@ import javafx.stage.Stage;
         public static void main(String[] args) {
             launch(args);
         }
+
+
     }

@@ -6,7 +6,8 @@ public class Board {
 
     private Square[][] squares = new Square[9][9];
     private boolean firstClick = true;
-
+    private int flagsPlaced = 0;
+    private boolean gameOver = false;
 
     public Board() {
         for (int i = 0; i < 9; i++) {
@@ -14,6 +15,28 @@ public class Board {
                 squares[i][j] = new Square(i, j);
 
             }
+        }
+
+    }
+
+    public int getFlagsPlaced() {
+        return flagsPlaced;
+    }
+
+    public void toggleFlag(int row, int column) {
+        Square square = getSquare(row, column);
+        if (square.isOpened()) {
+            return;
+        }
+        if (flagsPlaced < 10 || square.isFlagged()) {
+            square.setFlagged(!square.isFlagged());
+
+            if (square.isFlagged()) {
+                flagsPlaced++;
+            } else {
+                flagsPlaced--;
+            }
+
         }
 
     }

@@ -22,7 +22,6 @@ public class Gameview {
     private Board gameboard = new Board();
     private Button[][] buttons = new Button[9][9];
     private boolean gameOver = false;
-    private int flagsPlaced = 0;
     private Label mineCounter = new Label("Minor kvar: 10");
 
     private Label timeLabel = new Label("Tid: 0s");
@@ -203,8 +202,6 @@ public class Gameview {
             highScore.getChildren().clear();
             highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
         });
-
-
     }
 
     private void restartGame() {
@@ -221,11 +218,8 @@ public class Gameview {
 
             }
         }
-
-        flagsPlaced = 0;
-        mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+        mineCounter.setText("Minor kvar: " + (10 - gameboard.getFlagsPlaced()));
     }
-
 
     private void styleHiddenButton(Button button) {
         button.setStyle("");
@@ -302,13 +296,8 @@ public class Gameview {
 
                     }
                 });
-
-
             }
-
         }
-
-
     }
 
     private void handleLeftClick(int row, int column) {
@@ -330,8 +319,6 @@ public class Gameview {
             showWin();
 
         }
-
-
     }
 
     private void handleRightClick(int row, int column, Button button) {
@@ -339,27 +326,20 @@ public class Gameview {
             return;
         }
         Square clickedSquare = gameboard.getSquare(row, column);
+        gameboard.toggleFlag(row, column);
         if (!clickedSquare.isOpened()) {
 
-            if (flagsPlaced < 10 || clickedSquare.isFlagged()) {
-
-
-                clickedSquare.setFlagged(!clickedSquare.isFlagged());
                 if (clickedSquare.isFlagged()) {
-                    flagsPlaced++;
                     button.setText("🚩");
-
-                    button.getStyleClass().remove("hidden-button");
                     setButtonStyle(button, "flagged-button");
 
                 } else {
-                    flagsPlaced--;
                     button.setText("");
                     styleHiddenButton(button);
                 }
-                mineCounter.setText("Minor kvar: " + (10 - flagsPlaced));
+                mineCounter.setText("Minor kvar: " + (10 - gameboard.getFlagsPlaced()));
             }
         }
     }
-}
+
 

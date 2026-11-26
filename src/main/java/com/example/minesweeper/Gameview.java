@@ -17,18 +17,15 @@ import java.util.Optional;
 
 public class Gameview {
 
-    private HighscoreManager highscoreManager = new HighscoreManager();
-    private GameTimer gameTimer = new GameTimer();
+    private final HighscoreManager highscoreManager = new HighscoreManager();
+    private final GameTimer gameTimer = new GameTimer();
     private Board gameboard = new Board();
-    private Button[][] buttons = new Button[9][9];
-    private boolean gameOver = false;
-    private Label mineCounter = new Label("Minor kvar: 10");
-
-    private Label timeLabel = new Label("Tid: 0s");
-
+    private final Button[][] buttons = new Button[9][9];
+    private final Label mineCounter = new Label("Minor kvar: 10");
+    private final Label timeLabel = new Label("Tid: 0s");
     private VBox highScore;
-    private Label highscoreLabel = new Label("Inga resultat ännu");
-    Label highscoreTitle = new Label("HIGHSCORE:");
+    private final Label highscoreLabel = new Label("Inga resultat ännu");
+    private final Label highscoreTitle = new Label("HIGHSCORE:");
 
     public HBox createView() {
         gameTimer.setupTimer(timeLabel);
@@ -206,7 +203,7 @@ public class Gameview {
 
     private void restartGame() {
         gameboard = new Board();
-        gameOver = false;
+
 
         gameTimer.reset();
         timeLabel.setText("Tid: 0 s");
@@ -301,28 +298,31 @@ public class Gameview {
     }
 
     private void handleLeftClick(int row, int column) {
-        if (gameOver) {
+        if (gameboard.isGameOver()) {
             return;
         }
+        Square clickedSquare = gameboard.getSquare(row, column);
+        if(clickedSquare.isOpened() || clickedSquare.isFlagged()){
+            return;
+        }
+
         gameTimer.start();
 
-        Square clickedSquare = gameboard.getSquare(row, column);
+
         gameboard.revealSquare(row, column);
         updateBoard();
 
         if (clickedSquare.hasMine() && clickedSquare.isOpened()) {
-            gameOver = true;
             revealAllMines();
             showGameOver();
         } else if (gameboard.hasWon()) {
-            gameOver = true;
             showWin();
 
         }
     }
 
     private void handleRightClick(int row, int column, Button button) {
-        if (gameOver) {
+        if (gameboard.isGameOver()){
             return;
         }
         Square clickedSquare = gameboard.getSquare(row, column);

@@ -19,6 +19,10 @@ public class Board {
 
     }
 
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
     public int getFlagsPlaced() {
         return flagsPlaced;
     }
@@ -71,7 +75,7 @@ public class Board {
 
         Square square = getSquare(row, column);
 
-        if (square.isOpened() || square.isFlagged()) {
+        if (square.isOpened() || square.isFlagged()|| gameOver) {
             return;
         }
         if (firstClick) {
@@ -80,9 +84,13 @@ public class Board {
         }
 
         square.setOpened(true);
+        if (square.hasMine()) {
+            gameOver = true;
+            return;
+        }
 
 
-        if (square.getNearbyMines() == 0 && !square.hasMine()) {
+        if (square.getNearbyMines() == 0) {
 
 
             for (int dr = -1; dr <= 1; dr++) {
@@ -106,6 +114,9 @@ public class Board {
                     }
                 }
             }
+        }
+        if (hasWon()) {
+            gameOver = true;
         }
     }
 
@@ -144,6 +155,7 @@ public class Board {
         }
         return true;
     }
+
 
 }
 

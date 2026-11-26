@@ -1,5 +1,5 @@
 package com.example.minesweeper.highscore;
-
+import java.io.FileNotFoundException;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -61,6 +61,8 @@ public class HighscoreManager {
                 }
             score.sort(Comparator.comparingLong(Highscore::getTime));
 
+        } catch (FileNotFoundException e) {
+            // Highscore-filen kan saknas vid första starten.
         } catch (IOException e) {
             System.out.println("Kunde inte läsa highscore!");
         }

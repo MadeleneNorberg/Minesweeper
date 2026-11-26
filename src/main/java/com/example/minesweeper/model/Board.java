@@ -1,10 +1,10 @@
-package Minesweeper;
+package com.example.minesweeper.model;
 
 import java.util.Random;
 
 public class Board {
 
-    private Square[][] squares = new Square[9][9];
+    private final Square[][] squares = new Square[9][9];
     private boolean firstClick = true;
     private int flagsPlaced = 0;
     private boolean gameOver = false;
@@ -29,7 +29,7 @@ public class Board {
 
     public void toggleFlag(int row, int column) {
         Square square = getSquare(row, column);
-        if (square.isOpened()) {
+        if (square.isOpened()|| gameOver) {
             return;
         }
         if (flagsPlaced < 10 || square.isFlagged()) {

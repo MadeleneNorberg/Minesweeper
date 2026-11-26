@@ -1,4 +1,4 @@
-package Minesweeper;
+package com.example.minesweeper.model;
 
 public class Square {
     private boolean hasMine;

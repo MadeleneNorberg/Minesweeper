@@ -1,4 +1,4 @@
-package com.example.minesweeper;
+package com.example.minesweeper.view;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

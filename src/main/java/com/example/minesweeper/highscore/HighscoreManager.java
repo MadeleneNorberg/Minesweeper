@@ -1,4 +1,4 @@
-package com.example.minesweeper;
+package com.example.minesweeper.highscore;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -11,7 +11,7 @@ import java.util.List;
 public class HighscoreManager {
 
 
-    private List<Highscore> score = new ArrayList<>();
+    private final List<Highscore> score = new ArrayList<>();
 
     public List<Highscore> getScore() {
         return List.copyOf(score);
@@ -24,8 +24,8 @@ public class HighscoreManager {
 
     public void saveHighscores() {
 
-        try {
-            FileWriter writer = new FileWriter("highscores.txt");
+        try (FileWriter writer = new FileWriter("highscores.txt");) {
+
             for (Highscore result : score) {
                 writer.write(result.getPlayerName());
                 writer.write(";");
@@ -33,31 +33,36 @@ public class HighscoreManager {
                 writer.write("\n");
 
             }
-            writer.close();
+
         } catch (IOException e) {
             System.out.println("Kunde inte spara highscore!");
         }
 
     }
     public void loadHighscores() {
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader("highscores.txt"));
+        try(BufferedReader reader = new BufferedReader(new FileReader("highscores.txt"))) {
+
             String line;
 
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(";");
+                if (parts.length != 2) {
+                    continue;
+                }
+                try{
                 String name = parts[0];
                 long time = Long.parseLong(parts[1]);
                 Highscore result = new Highscore(name, time);
                 score.add(result);
-            }
-            reader.close();
+            }catch (NumberFormatException e){
+                    System.out.println("Felaktigt format i highscore-filen!");
+                }
+
+                }
             score.sort(Comparator.comparingLong(Highscore::getTime));
 
         } catch (IOException e) {
             System.out.println("Kunde inte läsa highscore!");
-        } catch (NumberFormatException e) {
-            System.out.println("Felaktigt format i highscore-filen!");
         }
     }
 }

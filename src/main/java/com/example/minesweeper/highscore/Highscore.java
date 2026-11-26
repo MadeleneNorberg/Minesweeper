@@ -1,12 +1,9 @@
-package com.example.minesweeper;
+package com.example.minesweeper.highscore;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class Highscore {
-    String playerName;
-    long time;
-
+    private final String playerName;
+    private final long time;
 
     public Highscore(String playerName, long time){
         this.playerName = playerName;

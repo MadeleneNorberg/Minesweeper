@@ -1,4 +1,4 @@
-package com.example.minesweeper;
+package com.example.minesweeper.view;
 
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -20,30 +20,21 @@ public class WelcomeView {
 
         Label welcomeText = new Label("VÄLKOMMEN TILL MINESWEEPER!");
 
-        welcomeText.setStyle(
-                "-fx-text-fill: #00DFFF;" +
-                        "-fx-font-size: 22px;" +
-                        "-fx-font-weight: bold;"
-        );
+        welcomeText.getStyleClass().add("welcome-text");
 
         Button startButton = new Button("STARTA SPELET");
 
-        startButton.setStyle(
-                "-fx-background-color: #00A8B5;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 10;"
-        );
+        startButton.getStyleClass().add("start-button");
 
         startButton.setOnAction(event -> welcomeStage.close());
 
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
-        layout.setStyle("-fx-background-color: #0B1220;");
+        layout.getStyleClass().add("game-background");
         layout.getChildren().addAll(welcomeText, startButton);
 
         Scene welcomeScene = new Scene(layout, 420, 200);
+        welcomeScene.getStylesheets().add(getClass().getResource("/com/example/minesweeper/style.css").toExternalForm());
 
         welcomeStage.setScene(welcomeScene);
         welcomeStage.showAndWait();

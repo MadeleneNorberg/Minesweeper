@@ -1,7 +1,9 @@
-package com.example.minesweeper;
+package com.example.minesweeper.view;
 
-import Minesweeper.Board;
-import Minesweeper.Square;
+import com.example.minesweeper.highscore.Highscore;
+import com.example.minesweeper.highscore.HighscoreManager;
+import com.example.minesweeper.model.Board;
+import com.example.minesweeper.model.Square;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -13,6 +15,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+
 import java.util.Optional;
 
 public class Gameview {
@@ -110,6 +113,10 @@ public class Gameview {
 
 
     private void updateHighscore() {
+        if (highscoreManager.getScore().isEmpty()) {
+            highscoreLabel.setText("Inga resultat ännu");
+            return;
+        }
         StringBuilder text = new StringBuilder();
         for (Highscore result : highscoreManager.getScore()) {
             String name = result.getPlayerName();
@@ -142,22 +149,11 @@ public class Gameview {
     private void showGameOver() {
         gameTimer.stop();
         highScore.getChildren().clear();
-        Button playAgainButton = new Button("Spela igen");
-        playAgainButton.getStyleClass().add("play-again-button");
+        Button playAgainButton = createPlayAgainButton();
 
         Label gameOverLabel = new Label("GAME OVER!");
         gameOverLabel.getStyleClass().add("game-over-label");
-
-
         highScore.getChildren().addAll(gameOverLabel, playAgainButton);
-
-        playAgainButton.setOnAction(event -> {
-            restartGame();
-            highScore.getChildren().clear();
-            highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
-
-        });
-
 
     }
 
@@ -186,19 +182,12 @@ public class Gameview {
         highScore.getChildren().clear();
 
 
-        Button playAgainButton = new Button("Spela igen");
-        playAgainButton.getStyleClass().add("play-again-button");
+        Button playAgainButton = createPlayAgainButton();
 
         Label winLabel = new Label(" YOU WIN!");
         winLabel.getStyleClass().add("win-label");
         highScore.getChildren().addAll(winLabel, playAgainButton);
 
-
-        playAgainButton.setOnAction(event -> {
-            restartGame();
-            highScore.getChildren().clear();
-            highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
-        });
     }
 
     private void restartGame() {
@@ -220,6 +209,7 @@ public class Gameview {
 
     private void styleHiddenButton(Button button) {
         button.setStyle("");
+        button.setEffect(null);
         setButtonStyle(button, "hidden-button");
     }
 
@@ -302,7 +292,7 @@ public class Gameview {
             return;
         }
         Square clickedSquare = gameboard.getSquare(row, column);
-        if(clickedSquare.isOpened() || clickedSquare.isFlagged()){
+        if (clickedSquare.isOpened() || clickedSquare.isFlagged()) {
             return;
         }
 
@@ -322,24 +312,36 @@ public class Gameview {
     }
 
     private void handleRightClick(int row, int column, Button button) {
-        if (gameboard.isGameOver()){
+        if (gameboard.isGameOver()) {
             return;
         }
         Square clickedSquare = gameboard.getSquare(row, column);
         gameboard.toggleFlag(row, column);
         if (!clickedSquare.isOpened()) {
 
-                if (clickedSquare.isFlagged()) {
-                    button.setText("🚩");
-                    setButtonStyle(button, "flagged-button");
+            if (clickedSquare.isFlagged()) {
+                button.setText("🚩");
+                setButtonStyle(button, "flagged-button");
 
-                } else {
-                    button.setText("");
-                    styleHiddenButton(button);
-                }
-                mineCounter.setText("Minor kvar: " + (10 - gameboard.getFlagsPlaced()));
+            } else {
+                button.setText("");
+                styleHiddenButton(button);
             }
+            mineCounter.setText("Minor kvar: " + (10 - gameboard.getFlagsPlaced()));
         }
     }
+
+    private Button createPlayAgainButton() {
+        Button playAgainButton = new Button("Spela igen");
+        playAgainButton.getStyleClass().add("play-again-button");
+        playAgainButton.setOnAction(event -> {
+            restartGame();
+            highScore.getChildren().clear();
+            highScore.getChildren().addAll(highscoreTitle, highscoreLabel);
+        });
+        return playAgainButton;
+
+    }
+}
 
 
